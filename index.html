@@ -1,0 +1,1877 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thread Hierarchy &amp; Indexing</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0a0a;
+            --bg-card: #0d1117;
+            --bg-code: #161b22;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --accent: #76B900;
+            --accent-dim: #76B90044;
+            --accent-glow: #76B90033;
+            --border: #21262d;
+            --font-display: 'Space Grotesk', sans-serif;
+            --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+            --font-body: 'Inter', sans-serif;
+            --max-width: 900px;
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: var(--font-body);
+            font-size: 17px;
+            line-height: 1.7;
+            overflow-x: hidden;
+        }
+
+        /* ── Header ── */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem 1.5rem;
+            text-align: center;
+            position: relative;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 600px;
+            height: 600px;
+            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .hero > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        .series-label {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--accent);
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.2;
+            margin-bottom: 1rem;
+        }
+
+        .hero h1 .accent {
+            color: var(--accent);
+        }
+
+        .hero .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 600px;
+            margin-bottom: 2rem;
+        }
+
+        /* ── Tag Pills ── */
+        .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .tag {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            border: 1px solid var(--accent);
+            color: var(--accent);
+            background: var(--accent-dim);
+            white-space: nowrap;
+        }
+
+        /* ── Pipeline Flow Bar ── */
+        .pipeline {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.25rem;
+            margin-bottom: 1rem;
+            max-width: var(--max-width);
+        }
+
+        .pipeline-step {
+            font-family: var(--font-mono);
+            font-size: 0.7rem;
+            padding: 0.3rem 0.7rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 4px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .pipeline-arrow {
+            color: var(--accent);
+            font-size: 0.9rem;
+            font-weight: 700;
+        }
+
+        /* ── Slides ── */
+        .slide {
+            min-height: 100vh;
+            max-width: var(--max-width);
+            margin: 0 auto;
+            padding: 4rem 1.5rem;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .slide-number {
+            font-family: var(--font-display);
+            font-size: 5rem;
+            font-weight: 700;
+            color: var(--accent-dim);
+            position: absolute;
+            top: 2rem;
+            right: 1.5rem;
+            line-height: 1;
+            user-select: none;
+        }
+
+        .slide h2 {
+            font-family: var(--font-display);
+            font-size: 1.9rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin-bottom: 1.5rem;
+            line-height: 1.25;
+        }
+
+        .slide h3 {
+            font-family: var(--font-display);
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-top: 1.5rem;
+            margin-bottom: 0.75rem;
+        }
+
+        .slide p {
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .slide p strong {
+            color: var(--text-primary);
+        }
+
+        .slide ul, .slide ol {
+            margin-bottom: 1rem;
+            padding-left: 1.5rem;
+            color: var(--text-secondary);
+        }
+
+        .slide li {
+            margin-bottom: 0.4rem;
+        }
+
+        .slide li strong {
+            color: var(--text-primary);
+        }
+
+        /* ── Code Blocks ── */
+        .code-block {
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin: 1.25rem 0;
+            overflow: hidden;
+        }
+
+        .code-header {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--accent);
+            background: rgba(118, 185, 0, 0.08);
+            padding: 0.4rem 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .code-block pre {
+            margin: 0;
+            padding: 1rem;
+            overflow-x: auto;
+        }
+
+        .code-block code {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: #c9d1d9;
+        }
+
+        /* Syntax highlighting (manual) */
+        .kw { color: #ff7b72; }
+        .fn { color: #d2a8ff; }
+        .str { color: #a5d6ff; }
+        .cm { color: #8b949e; font-style: italic; }
+        .num { color: #79c0ff; }
+        .type { color: #ffa657; }
+        .dir { color: #ff7b72; }
+        .mac { color: #ffa657; }
+
+        /* ── Tables ── */
+        .table-wrap {
+            overflow-x: auto;
+            margin: 1.25rem 0;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        th {
+            background: var(--bg-code);
+            color: var(--accent);
+            font-weight: 600;
+            text-align: left;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            font-family: var(--font-display);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 0.6rem 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:nth-child(even) td {
+            background: rgba(13, 17, 23, 0.5);
+        }
+
+        /* ── Diagrams ── */
+        .diagram-flow {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .diagram-box {
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            padding: 0.5rem 1rem;
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--text-primary);
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .diagram-box.accent {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(118, 185, 0, 0.08);
+        }
+
+        .diagram-box.dim {
+            color: var(--text-secondary);
+            border-color: var(--border);
+        }
+
+        .diagram-arrow {
+            color: var(--accent);
+            font-size: 1.3rem;
+            font-weight: 700;
+        }
+
+        /* Vertical flow diagrams */
+        .diagram-vertical {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .diagram-vertical .diagram-arrow {
+            font-size: 1.1rem;
+        }
+
+        /* Nested hierarchy diagram */
+        .hierarchy {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .hierarchy-level {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .hierarchy-label {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            min-width: 80px;
+            text-align: right;
+        }
+
+        .hierarchy-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.35rem;
+        }
+
+        .hierarchy-item {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            padding: 0.3rem 0.6rem;
+            border-radius: 4px;
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+        }
+
+        .hierarchy-item.accent {
+            border-color: var(--accent);
+            color: var(--accent);
+            background: rgba(118, 185, 0, 0.08);
+        }
+
+        /* Grid diagram */
+        .diagram-grid {
+            display: grid;
+            gap: 0.75rem;
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .diagram-grid.cols-2 {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .diagram-grid.cols-3 {
+            grid-template-columns: 1fr 1fr 1fr;
+        }
+
+        .diagram-panel {
+            padding: 1rem;
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+        }
+
+        .diagram-panel.accent-border {
+            border-left: 3px solid var(--accent);
+        }
+
+        .diagram-panel h4 {
+            font-family: var(--font-display);
+            font-size: 1rem;
+            color: var(--accent);
+            margin-bottom: 0.5rem;
+        }
+
+        .diagram-panel p, .diagram-panel ul {
+            font-size: 0.85rem;
+        }
+
+        /* ── Callout Boxes ── */
+        .callout {
+            background: var(--bg-card);
+            border-left: 3px solid var(--accent);
+            border-radius: 0 8px 8px 0;
+            padding: 1rem 1.25rem;
+            margin: 1.25rem 0;
+        }
+
+        .callout p {
+            margin-bottom: 0;
+        }
+
+        .callout .callout-label {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--accent);
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.3rem;
+        }
+
+        /* ── Warp Diagram ── */
+        .warp-grid {
+            display: grid;
+            grid-template-columns: repeat(16, 1fr);
+            gap: 3px;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .warp-thread {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 0.55rem;
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            color: var(--text-secondary);
+        }
+
+        .warp-thread.active {
+            background: rgba(118, 185, 0, 0.15);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .warp-thread.diverged {
+            background: rgba(255, 123, 114, 0.12);
+            border-color: #ff7b72;
+            color: #ff7b72;
+        }
+
+        /* ── Contents list ── */
+        .contents-list {
+            list-style: none;
+            padding-left: 0;
+            counter-reset: contents;
+        }
+
+        .contents-list li {
+            counter-increment: contents;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .contents-list li:last-child {
+            border-bottom: none;
+        }
+
+        .contents-list li::before {
+            content: counter(contents, decimal-leading-zero);
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: var(--accent);
+            min-width: 2rem;
+        }
+
+        .contents-list a {
+            color: var(--text-primary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .contents-list a:hover {
+            color: var(--accent);
+        }
+
+        /* ── Thread Grid Visual ── */
+        .thread-grid-visual {
+            display: grid;
+            gap: 3px;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .thread-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: var(--font-mono);
+            font-size: 0.55rem;
+            padding: 0.3rem 0.15rem;
+            background: var(--bg-code);
+            border: 1px solid var(--border);
+            border-radius: 3px;
+            color: var(--text-secondary);
+        }
+
+        .thread-cell.highlight {
+            background: rgba(118, 185, 0, 0.15);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .thread-cell.highlight-alt {
+            background: rgba(210, 168, 255, 0.12);
+            border-color: #d2a8ff;
+            color: #d2a8ff;
+        }
+
+        .thread-cell.highlight-blue {
+            background: rgba(121, 192, 255, 0.12);
+            border-color: #79c0ff;
+            color: #79c0ff;
+        }
+
+        .thread-cell.highlight-orange {
+            background: rgba(255, 166, 87, 0.12);
+            border-color: #ffa657;
+            color: #ffa657;
+        }
+
+        .thread-cell.header {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 0.6rem;
+        }
+
+        /* ── Matrix Overlay Diagram ── */
+        .matrix-overlay {
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .matrix-overlay .label {
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        /* ── Footer ── */
+        .footer {
+            text-align: center;
+            padding: 3rem 1.5rem;
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            border-top: 1px solid var(--border);
+            max-width: var(--max-width);
+            margin: 0 auto;
+        }
+
+        .footer a {
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* ── Responsive ── */
+        @media (max-width: 640px) {
+            .slide {
+                padding: 3rem 1rem;
+                min-height: auto;
+            }
+
+            .slide-number {
+                font-size: 3rem;
+                top: 1.5rem;
+                right: 1rem;
+            }
+
+            .slide h2 {
+                font-size: 1.5rem;
+            }
+
+            .diagram-grid.cols-2,
+            .diagram-grid.cols-3 {
+                grid-template-columns: 1fr;
+            }
+
+            .warp-grid {
+                grid-template-columns: repeat(8, 1fr);
+            }
+
+            .pipeline {
+                gap: 0.15rem;
+            }
+
+            .pipeline-step {
+                font-size: 0.6rem;
+                padding: 0.2rem 0.4rem;
+            }
+
+            .hero h1 {
+                font-size: 1.8rem;
+            }
+
+            table {
+                font-size: 0.78rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════ HERO ════════════════════════════════════════════ -->
+<header class="hero">
+    <div class="series-label">CUDA Programming Series — Tutorial 03</div>
+    <h1>Thread Hierarchy &amp; <span class="accent">Indexing</span></h1>
+    <p class="subtitle">Grids, blocks, threads, warps — how to map problem dimensions to launch configurations with worked index calculations.</p>
+
+    <div class="tags">
+        <span class="tag">CUDA</span>
+        <span class="tag">Thread Indexing</span>
+        <span class="tag">Grids</span>
+        <span class="tag">Blocks</span>
+        <span class="tag">Warps</span>
+        <span class="tag">dim3</span>
+    </div>
+
+    <div class="pipeline">
+        <span class="pipeline-step">Visual Layout</span>
+        <span class="pipeline-arrow">&rarr;</span>
+        <span class="pipeline-step">1D Indexing</span>
+        <span class="pipeline-arrow">&rarr;</span>
+        <span class="pipeline-step">2D Indexing</span>
+        <span class="pipeline-arrow">&rarr;</span>
+        <span class="pipeline-step">Launch Config</span>
+        <span class="pipeline-arrow">&rarr;</span>
+        <span class="pipeline-step">Warp Execution</span>
+        <span class="pipeline-arrow">&rarr;</span>
+        <span class="pipeline-step">Occupancy</span>
+        <span class="pipeline-arrow">&rarr;</span>
+        <span class="pipeline-step">Exercises</span>
+    </div>
+</header>
+
+<!-- ═══════════════════════════════ SLIDE 00 — Contents ═══════════════════════════════ -->
+<section class="slide" id="slide-00">
+    <div class="slide-number">00</div>
+    <h2>Topics We'll Cover</h2>
+    <p>This tutorial dives into the CUDA thread hierarchy — the fundamental mental model for mapping your data to GPU threads. We cover 1D and 2D indexing with concrete examples, launch configurations, and warp-level execution.</p>
+    <ul class="contents-list">
+        <li><a href="#slide-01">Grids, Blocks, and Threads — Visual</a></li>
+        <li><a href="#slide-02">Thread Indexing — 1D Case</a></li>
+        <li><a href="#slide-03">Thread Indexing — 2D Case</a></li>
+        <li><a href="#slide-04">Choosing Launch Configuration</a></li>
+        <li><a href="#slide-05">Warp Execution in Practice</a></li>
+        <li><a href="#slide-06">Occupancy Preview</a></li>
+        <li><a href="#slide-07">Exercises</a></li>
+        <li><a href="#slide-08">Summary &amp; Next Steps</a></li>
+    </ul>
+    <div class="callout">
+        <div class="callout-label">Prerequisites</div>
+        <p>Tutorials <strong><a href="https://brendanjameslynskey.github.io/CUDA_01_GPU_Architecture/" style="color: var(--accent); text-decoration: none;">01 — GPU Architecture</a></strong> and <strong><a href="https://brendanjameslynskey.github.io/CUDA_02_First_Kernel/" style="color: var(--accent); text-decoration: none;">02 — Your First CUDA Kernel</a></strong>. You should be comfortable with the host/device model, <code>__global__</code> functions, and <code>nvcc</code> compilation.</p>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ SLIDE 01 — Grids, Blocks, Threads ═══════════════════════════════ -->
+<section class="slide" id="slide-01">
+    <div class="slide-number">01</div>
+    <h2>Grids, Blocks, and Threads — Visual</h2>
+
+    <p>Every kernel launch creates a <strong>grid</strong> of <strong>blocks</strong>, and each block contains <strong>threads</strong>. This three-level hierarchy can be 1D, 2D, or 3D — you choose the dimensionality that best matches your data.</p>
+
+    <h3>The Hierarchy</h3>
+    <div class="diagram-flow">
+        <div class="diagram-box">Grid</div>
+        <div class="diagram-arrow">&rarr;</div>
+        <div class="diagram-box accent">Block (0,0) .. Block (gx-1, gy-1)</div>
+        <div class="diagram-arrow">&rarr;</div>
+        <div class="diagram-box">Thread (0,0) .. Thread (bx-1, by-1)</div>
+    </div>
+
+    <h3>1D Grid of 1D Blocks</h3>
+    <p>The simplest case — a flat array of blocks, each containing a flat array of threads. Ideal for 1D data like vectors.</p>
+
+    <!-- 1D visual: 4 blocks, 8 threads each -->
+    <div style="padding: 1.25rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; margin: 1rem 0;">
+        <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); margin-bottom: 0.75rem; text-align: center;">Grid: 4 blocks &times; 8 threads = 32 threads total</div>
+        <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
+            <!-- Block 0 -->
+            <div style="border: 2px solid var(--accent); border-radius: 6px; padding: 0.5rem; background: rgba(118,185,0,0.05);">
+                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: var(--accent); text-align: center; margin-bottom: 0.3rem;">Block 0</div>
+                <div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px;">
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T0</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T1</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T2</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T3</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T4</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T5</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T6</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T7</div>
+                </div>
+            </div>
+            <!-- Block 1 -->
+            <div style="border: 2px solid #d2a8ff; border-radius: 6px; padding: 0.5rem; background: rgba(210,168,255,0.05);">
+                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #d2a8ff; text-align: center; margin-bottom: 0.3rem;">Block 1</div>
+                <div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px;">
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T0</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T1</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T2</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T3</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T4</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T5</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T6</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T7</div>
+                </div>
+            </div>
+            <!-- Block 2 -->
+            <div style="border: 2px solid #79c0ff; border-radius: 6px; padding: 0.5rem; background: rgba(121,192,255,0.05);">
+                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #79c0ff; text-align: center; margin-bottom: 0.3rem;">Block 2</div>
+                <div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px;">
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T0</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T1</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T2</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T3</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T4</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T5</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T6</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T7</div>
+                </div>
+            </div>
+            <!-- Block 3 -->
+            <div style="border: 2px solid #ffa657; border-radius: 6px; padding: 0.5rem; background: rgba(255,166,87,0.05);">
+                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #ffa657; text-align: center; margin-bottom: 0.3rem;">Block 3</div>
+                <div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px;">
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T0</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T1</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T2</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T3</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T4</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T5</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T6</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T7</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h3>The <code>dim3</code> Type</h3>
+    <p>CUDA uses the <code>dim3</code> type to specify grid and block dimensions. Unspecified dimensions default to 1.</p>
+
+    <div class="code-block">
+        <div class="code-header">dim3 — Specifying Dimensions</div>
+        <pre><code><span class="type">dim3</span> block(<span class="num">256</span>);             <span class="cm">// (256, 1, 1) — 1D block of 256 threads</span>
+<span class="type">dim3</span> block(<span class="num">16</span>, <span class="num">16</span>);          <span class="cm">// (16, 16, 1) — 2D block of 256 threads</span>
+<span class="type">dim3</span> block(<span class="num">8</span>, <span class="num">8</span>, <span class="num">4</span>);          <span class="cm">// (8, 8, 4)   — 3D block of 256 threads</span>
+
+<span class="type">dim3</span> grid(<span class="num">10</span>);               <span class="cm">// (10, 1, 1)  — 1D grid of 10 blocks</span>
+<span class="type">dim3</span> grid(<span class="num">10</span>, <span class="num">10</span>);            <span class="cm">// (10, 10, 1) — 2D grid of 100 blocks</span>
+
+kernel<span class="fn">&lt;&lt;&lt;</span>grid, block<span class="fn">&gt;&gt;&gt;</span>(...); <span class="cm">// Launch with these dimensions</span></code></pre>
+    </div>
+
+    <h3>2D Grid of 2D Blocks</h3>
+    <p>For matrix operations, a 2D grid of 2D blocks maps naturally to rows and columns.</p>
+
+    <!-- 2D visual: 2x2 grid of 4x4 blocks -->
+    <div style="padding: 1.25rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; margin: 1rem 0;">
+        <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); margin-bottom: 0.75rem; text-align: center;">2D Grid (2&times;2 blocks) of 2D Blocks (4&times;4 threads) = 64 threads</div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 500px; margin: 0 auto;">
+            <!-- Block (0,0) -->
+            <div style="border: 2px solid var(--accent); border-radius: 6px; padding: 0.5rem; background: rgba(118,185,0,0.05);">
+                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: var(--accent); text-align: center; margin-bottom: 0.3rem;">Block (0,0)</div>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;">
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">0,0</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">1,0</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">2,0</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">3,0</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">0,1</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">1,1</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">2,1</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">3,1</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">0,2</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">1,2</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">2,2</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">3,2</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">0,3</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">1,3</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">2,3</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">3,3</div>
+                </div>
+            </div>
+            <!-- Block (1,0) -->
+            <div style="border: 2px solid #d2a8ff; border-radius: 6px; padding: 0.5rem; background: rgba(210,168,255,0.05);">
+                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #d2a8ff; text-align: center; margin-bottom: 0.3rem;">Block (1,0)</div>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;">
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">0,0</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">1,0</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">2,0</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">3,0</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">0,1</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">1,1</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">2,1</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">3,1</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">0,2</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">1,2</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">2,2</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">3,2</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">0,3</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">1,3</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">2,3</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">3,3</div>
+                </div>
+            </div>
+            <!-- Block (0,1) -->
+            <div style="border: 2px solid #79c0ff; border-radius: 6px; padding: 0.5rem; background: rgba(121,192,255,0.05);">
+                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #79c0ff; text-align: center; margin-bottom: 0.3rem;">Block (0,1)</div>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;">
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">0,0</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">1,0</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">2,0</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">3,0</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">0,1</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">1,1</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">2,1</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">3,1</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">0,2</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">1,2</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">2,2</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">3,2</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">0,3</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">1,3</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">2,3</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">3,3</div>
+                </div>
+            </div>
+            <!-- Block (1,1) -->
+            <div style="border: 2px solid #ffa657; border-radius: 6px; padding: 0.5rem; background: rgba(255,166,87,0.05);">
+                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #ffa657; text-align: center; margin-bottom: 0.3rem;">Block (1,1)</div>
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;">
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">0,0</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">1,0</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">2,0</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">3,0</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">0,1</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">1,1</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">2,1</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">3,1</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">0,2</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">1,2</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">2,2</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">3,2</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">0,3</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">1,3</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">2,3</div>
+                    <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">3,3</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="callout">
+        <div class="callout-label">Key Limits</div>
+        <p><strong>Max threads per block:</strong> 1024. <strong>Max block dimensions:</strong> (1024, 1024, 64). <strong>Max grid dimensions:</strong> (2<sup>31</sup>-1, 65535, 65535). The product of block dimensions must not exceed 1024.</p>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ SLIDE 02 — 1D Indexing ═══════════════════════════════ -->
+<section class="slide" id="slide-02">
+    <div class="slide-number">02</div>
+    <h2>Thread Indexing — 1D Case</h2>
+
+    <p>Every thread knows its position within its block (<code>threadIdx.x</code>), which block it belongs to (<code>blockIdx.x</code>), and the block size (<code>blockDim.x</code>). Combining these gives a <strong>unique global index</strong>.</p>
+
+    <h3>The Formula</h3>
+    <div class="diagram-flow">
+        <div class="diagram-box dim">blockIdx.x</div>
+        <div class="diagram-arrow">&times;</div>
+        <div class="diagram-box dim">blockDim.x</div>
+        <div class="diagram-arrow">+</div>
+        <div class="diagram-box dim">threadIdx.x</div>
+        <div class="diagram-arrow">=</div>
+        <div class="diagram-box accent">Global Index</div>
+    </div>
+
+    <h3>Worked Example</h3>
+    <p>Suppose we launch a kernel with <strong>4 blocks of 8 threads each</strong> to process an array of 32 elements.</p>
+
+    <div class="table-wrap">
+        <table>
+            <tr>
+                <th>blockIdx.x</th>
+                <th>threadIdx.x</th>
+                <th>blockDim.x</th>
+                <th>Global Index</th>
+                <th>Calculation</th>
+            </tr>
+            <tr>
+                <td>0</td>
+                <td>0</td>
+                <td>8</td>
+                <td style="color: var(--accent); font-weight: 600;">0</td>
+                <td><code style="font-size: 0.8rem;">0 * 8 + 0 = 0</code></td>
+            </tr>
+            <tr>
+                <td>0</td>
+                <td>5</td>
+                <td>8</td>
+                <td style="color: var(--accent); font-weight: 600;">5</td>
+                <td><code style="font-size: 0.8rem;">0 * 8 + 5 = 5</code></td>
+            </tr>
+            <tr>
+                <td>1</td>
+                <td>0</td>
+                <td>8</td>
+                <td style="color: var(--accent); font-weight: 600;">8</td>
+                <td><code style="font-size: 0.8rem;">1 * 8 + 0 = 8</code></td>
+            </tr>
+            <tr>
+                <td>2</td>
+                <td>3</td>
+                <td>8</td>
+                <td style="color: var(--accent); font-weight: 600;">19</td>
+                <td><code style="font-size: 0.8rem;">2 * 8 + 3 = 19</code></td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td>7</td>
+                <td>8</td>
+                <td style="color: var(--accent); font-weight: 600;">31</td>
+                <td><code style="font-size: 0.8rem;">3 * 8 + 7 = 31</code></td>
+            </tr>
+        </table>
+    </div>
+
+    <h3>Complete 1D Vector Addition</h3>
+    <div class="code-block">
+        <div class="code-header">vector_add_1d.cu</div>
+        <pre><code><span class="dir">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+<span class="dir">#include</span> <span class="str">&lt;cuda_runtime.h&gt;</span>
+
+<span class="kw">__global__</span> <span class="kw">void</span> <span class="fn">vectorAdd</span>(<span class="kw">const</span> <span class="type">float</span> *a, <span class="kw">const</span> <span class="type">float</span> *b, <span class="type">float</span> *c, <span class="type">int</span> n) {
+    <span class="type">int</span> idx = blockIdx.x * blockDim.x + threadIdx.x;
+    <span class="kw">if</span> (idx &lt; n) {
+        c[idx] = a[idx] + b[idx];
+    }
+}
+
+<span class="type">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+    <span class="kw">const</span> <span class="type">int</span> N = <span class="num">1000000</span>;
+    <span class="type">size_t</span> bytes = N * <span class="kw">sizeof</span>(<span class="type">float</span>);
+
+    <span class="cm">// Allocate host memory</span>
+    <span class="type">float</span> *h_a = (<span class="type">float</span> *)<span class="fn">malloc</span>(bytes);
+    <span class="type">float</span> *h_b = (<span class="type">float</span> *)<span class="fn">malloc</span>(bytes);
+    <span class="type">float</span> *h_c = (<span class="type">float</span> *)<span class="fn">malloc</span>(bytes);
+
+    <span class="cm">// Initialise host arrays</span>
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; N; i++) {
+        h_a[i] = <span class="num">1.0f</span>;
+        h_b[i] = <span class="num">2.0f</span>;
+    }
+
+    <span class="cm">// Allocate device memory</span>
+    <span class="type">float</span> *d_a, *d_b, *d_c;
+    <span class="fn">cudaMalloc</span>(&amp;d_a, bytes);
+    <span class="fn">cudaMalloc</span>(&amp;d_b, bytes);
+    <span class="fn">cudaMalloc</span>(&amp;d_c, bytes);
+
+    <span class="cm">// Copy data to device</span>
+    <span class="fn">cudaMemcpy</span>(d_a, h_a, bytes, cudaMemcpyHostToDevice);
+    <span class="fn">cudaMemcpy</span>(d_b, h_b, bytes, cudaMemcpyHostToDevice);
+
+    <span class="cm">// Launch kernel: 256 threads per block, enough blocks to cover N</span>
+    <span class="type">int</span> blockSize = <span class="num">256</span>;
+    <span class="type">int</span> gridSize = (N + blockSize - <span class="num">1</span>) / blockSize;  <span class="cm">// ceil(N / blockSize)</span>
+    <span class="fn">vectorAdd</span><span class="fn">&lt;&lt;&lt;</span>gridSize, blockSize<span class="fn">&gt;&gt;&gt;</span>(d_a, d_b, d_c, N);
+
+    <span class="cm">// Copy result back to host</span>
+    <span class="fn">cudaMemcpy</span>(h_c, d_c, bytes, cudaMemcpyDeviceToHost);
+
+    <span class="cm">// Verify result</span>
+    <span class="type">int</span> errors = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; N; i++) {
+        <span class="kw">if</span> (h_c[i] != <span class="num">3.0f</span>) errors++;
+    }
+    <span class="fn">printf</span>(<span class="str">"Vector addition: %s (%d errors)\n"</span>,
+           errors == <span class="num">0</span> ? <span class="str">"PASSED"</span> : <span class="str">"FAILED"</span>, errors);
+
+    <span class="cm">// Free memory</span>
+    <span class="fn">cudaFree</span>(d_a);
+    <span class="fn">cudaFree</span>(d_b);
+    <span class="fn">cudaFree</span>(d_c);
+    <span class="fn">free</span>(h_a);
+    <span class="fn">free</span>(h_b);
+    <span class="fn">free</span>(h_c);
+
+    <span class="kw">return</span> <span class="num">0</span>;
+}</code></pre>
+    </div>
+
+    <div class="callout">
+        <div class="callout-label">Why the boundary check?</div>
+        <p>We launch <code>ceil(N / blockSize)</code> blocks, which may create more threads than elements. The <code>if (idx &lt; n)</code> guard prevents out-of-bounds memory access. This pattern is used in virtually every CUDA kernel.</p>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ SLIDE 03 — 2D Indexing ═══════════════════════════════ -->
+<section class="slide" id="slide-03">
+    <div class="slide-number">03</div>
+    <h2>Thread Indexing — 2D Case</h2>
+
+    <p>For matrices, images, and 2D data, use a <strong>2D grid of 2D blocks</strong>. Each thread computes its row and column, then converts to a <strong>row-major linear index</strong> to access the flattened array in memory.</p>
+
+    <h3>The Formulae</h3>
+    <div class="diagram-grid cols-2">
+        <div class="diagram-panel accent-border">
+            <h4>Row Index</h4>
+            <p style="font-family: var(--font-mono); color: var(--text-primary);">row = blockIdx.y * blockDim.y + threadIdx.y</p>
+        </div>
+        <div class="diagram-panel accent-border">
+            <h4>Column Index</h4>
+            <p style="font-family: var(--font-mono); color: var(--text-primary);">col = blockIdx.x * blockDim.x + threadIdx.x</p>
+        </div>
+    </div>
+    <div class="diagram-flow">
+        <div class="diagram-box dim">row</div>
+        <div class="diagram-arrow">&times;</div>
+        <div class="diagram-box dim">width</div>
+        <div class="diagram-arrow">+</div>
+        <div class="diagram-box dim">col</div>
+        <div class="diagram-arrow">=</div>
+        <div class="diagram-box accent">Linear Index</div>
+    </div>
+
+    <h3>2D Grid Mapped onto an 8&times;8 Matrix</h3>
+    <p>A 2&times;2 grid of 4&times;4 blocks covers an 8&times;8 matrix. Each cell shows its <code>(col, row)</code> global coordinate.</p>
+
+    <!-- 2D grid overlaid on matrix -->
+    <div class="matrix-overlay">
+        <div class="label" style="text-align: center; margin-bottom: 0.75rem;">
+            Grid: dim3(2, 2) &mdash; Block: dim3(4, 4) &mdash; Matrix: 8&times;8
+        </div>
+        <div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; max-width: 500px; margin: 0 auto;">
+            <!-- Row 0: Block(0,0) cols 0-3, Block(1,0) cols 4-7 -->
+            <div style="background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">0,0</div>
+            <div style="background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">1,0</div>
+            <div style="background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">2,0</div>
+            <div style="background: rgba(118,185,0,0.12); border-right: 2px solid var(--accent); border-top: 1px solid var(--accent); border-bottom: 1px solid var(--accent); border-left: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">3,0</div>
+            <div style="background: rgba(210,168,255,0.12); border-left: 2px solid #d2a8ff; border-top: 1px solid #d2a8ff; border-bottom: 1px solid #d2a8ff; border-right: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">4,0</div>
+            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">5,0</div>
+            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">6,0</div>
+            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">7,0</div>
+            <!-- Row 1 -->
+            <div style="background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">0,1</div>
+            <div style="background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">1,1</div>
+            <div style="background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">2,1</div>
+            <div style="background: rgba(118,185,0,0.12); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">3,1</div>
+            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">4,1</div>
+            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">5,1</div>
+            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">6,1</div>
+            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">7,1</div>
+            <!-- Row 2 -->
+            <div style="background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">0,2</div>
+            <div style="background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">1,2</div>
+            <div style="background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">2,2</div>
+            <div style="background: rgba(118,185,0,0.12); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">3,2</div>
+            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">4,2</div>
+            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">5,2</div>
+            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">6,2</div>
+            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">7,2</div>
+            <!-- Row 3: boundary between Block(0,0) and Block(0,1) -->
+            <div style="background: rgba(118,185,0,0.12); border: 1px solid var(--accent); border-bottom: 2px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">0,3</div>
+            <div style="background: rgba(118,185,0,0.12); border: 1px solid var(--accent); border-bottom: 2px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">1,3</div>
+            <div style="background: rgba(118,185,0,0.12); border: 1px solid var(--accent); border-bottom: 2px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">2,3</div>
+            <div style="background: rgba(118,185,0,0.12); border: 1px solid var(--accent); border-bottom: 2px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">3,3</div>
+            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-bottom: 2px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">4,3</div>
+            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-bottom: 2px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">5,3</div>
+            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-bottom: 2px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">6,3</div>
+            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-bottom: 2px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">7,3</div>
+            <!-- Row 4: Block(0,1) and Block(1,1) -->
+            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-top: 2px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">0,4</div>
+            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-top: 2px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">1,4</div>
+            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-top: 2px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">2,4</div>
+            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-top: 2px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">3,4</div>
+            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-top: 2px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">4,4</div>
+            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-top: 2px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">5,4</div>
+            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-top: 2px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">6,4</div>
+            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-top: 2px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">7,4</div>
+            <!-- Row 5 -->
+            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">0,5</div>
+            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">1,5</div>
+            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">2,5</div>
+            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">3,5</div>
+            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">4,5</div>
+            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">5,5</div>
+            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">6,5</div>
+            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">7,5</div>
+            <!-- Row 6 -->
+            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">0,6</div>
+            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">1,6</div>
+            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">2,6</div>
+            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">3,6</div>
+            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">4,6</div>
+            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">5,6</div>
+            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">6,6</div>
+            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">7,6</div>
+            <!-- Row 7 -->
+            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">0,7</div>
+            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">1,7</div>
+            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">2,7</div>
+            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">3,7</div>
+            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">4,7</div>
+            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">5,7</div>
+            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">6,7</div>
+            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">7,7</div>
+        </div>
+        <div style="display: flex; gap: 1.5rem; justify-content: center; margin-top: 0.75rem; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 0.4rem;"><div style="width: 12px; height: 12px; background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px;"></div><span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-secondary);">Block (0,0)</span></div>
+            <div style="display: flex; align-items: center; gap: 0.4rem;"><div style="width: 12px; height: 12px; background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px;"></div><span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-secondary);">Block (1,0)</span></div>
+            <div style="display: flex; align-items: center; gap: 0.4rem;"><div style="width: 12px; height: 12px; background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px;"></div><span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-secondary);">Block (0,1)</span></div>
+            <div style="display: flex; align-items: center; gap: 0.4rem;"><div style="width: 12px; height: 12px; background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px;"></div><span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-secondary);">Block (1,1)</span></div>
+        </div>
+    </div>
+
+    <h3>Complete 2D Matrix Addition</h3>
+    <div class="code-block">
+        <div class="code-header">matrix_add_2d.cu</div>
+        <pre><code><span class="dir">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+<span class="dir">#include</span> <span class="str">&lt;cuda_runtime.h&gt;</span>
+
+<span class="kw">__global__</span> <span class="kw">void</span> <span class="fn">matrixAdd</span>(<span class="kw">const</span> <span class="type">float</span> *a, <span class="kw">const</span> <span class="type">float</span> *b, <span class="type">float</span> *c,
+                           <span class="type">int</span> width, <span class="type">int</span> height) {
+    <span class="type">int</span> col = blockIdx.x * blockDim.x + threadIdx.x;
+    <span class="type">int</span> row = blockIdx.y * blockDim.y + threadIdx.y;
+
+    <span class="kw">if</span> (col &lt; width &amp;&amp; row &lt; height) {
+        <span class="type">int</span> idx = row * width + col;   <span class="cm">// Row-major linear index</span>
+        c[idx] = a[idx] + b[idx];
+    }
+}
+
+<span class="type">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+    <span class="kw">const</span> <span class="type">int</span> WIDTH  = <span class="num">1024</span>;
+    <span class="kw">const</span> <span class="type">int</span> HEIGHT = <span class="num">768</span>;
+    <span class="type">size_t</span> bytes = WIDTH * HEIGHT * <span class="kw">sizeof</span>(<span class="type">float</span>);
+
+    <span class="cm">// Allocate host memory</span>
+    <span class="type">float</span> *h_a = (<span class="type">float</span> *)<span class="fn">malloc</span>(bytes);
+    <span class="type">float</span> *h_b = (<span class="type">float</span> *)<span class="fn">malloc</span>(bytes);
+    <span class="type">float</span> *h_c = (<span class="type">float</span> *)<span class="fn">malloc</span>(bytes);
+
+    <span class="cm">// Initialise host arrays</span>
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; WIDTH * HEIGHT; i++) {
+        h_a[i] = <span class="num">1.0f</span>;
+        h_b[i] = <span class="num">2.0f</span>;
+    }
+
+    <span class="cm">// Allocate device memory</span>
+    <span class="type">float</span> *d_a, *d_b, *d_c;
+    <span class="fn">cudaMalloc</span>(&amp;d_a, bytes);
+    <span class="fn">cudaMalloc</span>(&amp;d_b, bytes);
+    <span class="fn">cudaMalloc</span>(&amp;d_c, bytes);
+
+    <span class="cm">// Copy data to device</span>
+    <span class="fn">cudaMemcpy</span>(d_a, h_a, bytes, cudaMemcpyHostToDevice);
+    <span class="fn">cudaMemcpy</span>(d_b, h_b, bytes, cudaMemcpyHostToDevice);
+
+    <span class="cm">// 2D launch configuration</span>
+    <span class="type">dim3</span> block(<span class="num">16</span>, <span class="num">16</span>);  <span class="cm">// 256 threads per block</span>
+    <span class="type">dim3</span> grid(
+        (WIDTH  + block.x - <span class="num">1</span>) / block.x,   <span class="cm">// ceil(1024 / 16) = 64</span>
+        (HEIGHT + block.y - <span class="num">1</span>) / block.y    <span class="cm">// ceil(768  / 16) = 48</span>
+    );
+    <span class="fn">matrixAdd</span><span class="fn">&lt;&lt;&lt;</span>grid, block<span class="fn">&gt;&gt;&gt;</span>(d_a, d_b, d_c, WIDTH, HEIGHT);
+
+    <span class="cm">// Copy result back</span>
+    <span class="fn">cudaMemcpy</span>(h_c, d_c, bytes, cudaMemcpyDeviceToHost);
+
+    <span class="cm">// Verify</span>
+    <span class="type">int</span> errors = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; WIDTH * HEIGHT; i++) {
+        <span class="kw">if</span> (h_c[i] != <span class="num">3.0f</span>) errors++;
+    }
+    <span class="fn">printf</span>(<span class="str">"Matrix addition (%dx%d): %s (%d errors)\n"</span>,
+           WIDTH, HEIGHT, errors == <span class="num">0</span> ? <span class="str">"PASSED"</span> : <span class="str">"FAILED"</span>, errors);
+
+    <span class="cm">// Free memory</span>
+    <span class="fn">cudaFree</span>(d_a);
+    <span class="fn">cudaFree</span>(d_b);
+    <span class="fn">cudaFree</span>(d_c);
+    <span class="fn">free</span>(h_a);
+    <span class="fn">free</span>(h_b);
+    <span class="fn">free</span>(h_c);
+
+    <span class="kw">return</span> <span class="num">0</span>;
+}</code></pre>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ SLIDE 04 — Launch Configuration ═══════════════════════════════ -->
+<section class="slide" id="slide-04">
+    <div class="slide-number">04</div>
+    <h2>Choosing Launch Configuration</h2>
+
+    <p>The launch configuration (<code>&lt;&lt;&lt;grid, block&gt;&gt;&gt;</code>) determines how many threads run and how they're organised. Choosing well is critical for performance.</p>
+
+    <h3>Block Size Guidelines</h3>
+    <div class="diagram-grid cols-2">
+        <div class="diagram-panel accent-border">
+            <h4>Use 128 or 256</h4>
+            <ul>
+                <li>Must be a multiple of <strong>32</strong> (warp size)</li>
+                <li>128 and 256 are the most common choices</li>
+                <li>256 is the safe default for most kernels</li>
+                <li>512 or 1024 can limit occupancy</li>
+            </ul>
+        </div>
+        <div class="diagram-panel accent-border">
+            <h4>Why Warp-Aligned?</h4>
+            <ul>
+                <li>GPU executes threads in groups of 32</li>
+                <li>Non-multiples waste lanes in the last warp</li>
+                <li>e.g., blockSize=100 uses 4 warps (128 lanes) — 28 wasted</li>
+                <li>blockSize=128 uses 4 warps — 0 wasted</li>
+            </ul>
+        </div>
+    </div>
+
+    <h3>Grid Size Calculation</h3>
+    <p>The grid must have enough blocks to cover all elements. The standard ceiling-division formula is:</p>
+
+    <div class="diagram-flow">
+        <div class="diagram-box accent">gridSize = (N + blockSize - 1) / blockSize</div>
+    </div>
+
+    <div class="table-wrap">
+        <table>
+            <tr>
+                <th>N (elements)</th>
+                <th>blockSize</th>
+                <th>gridSize (blocks)</th>
+                <th>Total threads</th>
+                <th>Excess threads</th>
+            </tr>
+            <tr>
+                <td>1,000,000</td>
+                <td>256</td>
+                <td>3,907</td>
+                <td>999,936 + 256 = 1,000,192</td>
+                <td>192</td>
+            </tr>
+            <tr>
+                <td>1024</td>
+                <td>256</td>
+                <td>4</td>
+                <td>1,024</td>
+                <td>0</td>
+            </tr>
+            <tr>
+                <td>1000</td>
+                <td>256</td>
+                <td>4</td>
+                <td>1,024</td>
+                <td>24</td>
+            </tr>
+            <tr>
+                <td>100</td>
+                <td>128</td>
+                <td>1</td>
+                <td>128</td>
+                <td>28</td>
+            </tr>
+        </table>
+    </div>
+
+    <h3>Boundary Checking Pattern</h3>
+    <p>Because the total thread count often exceeds the data size, every kernel must guard against out-of-bounds access.</p>
+
+    <div class="code-block">
+        <div class="code-header">boundary_check.cu — Pattern for 1D and 2D</div>
+        <pre><code><span class="dir">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+<span class="dir">#include</span> <span class="str">&lt;cuda_runtime.h&gt;</span>
+
+<span class="cm">// 1D boundary check</span>
+<span class="kw">__global__</span> <span class="kw">void</span> <span class="fn">kernel1D</span>(<span class="type">float</span> *data, <span class="type">int</span> n) {
+    <span class="type">int</span> idx = blockIdx.x * blockDim.x + threadIdx.x;
+    <span class="kw">if</span> (idx &lt; n) {              <span class="cm">// Guard against out-of-bounds</span>
+        data[idx] *= <span class="num">2.0f</span>;
+    }
+}
+
+<span class="cm">// 2D boundary check</span>
+<span class="kw">__global__</span> <span class="kw">void</span> <span class="fn">kernel2D</span>(<span class="type">float</span> *data, <span class="type">int</span> width, <span class="type">int</span> height) {
+    <span class="type">int</span> col = blockIdx.x * blockDim.x + threadIdx.x;
+    <span class="type">int</span> row = blockIdx.y * blockDim.y + threadIdx.y;
+    <span class="kw">if</span> (col &lt; width &amp;&amp; row &lt; height) {  <span class="cm">// Guard both dimensions</span>
+        <span class="type">int</span> idx = row * width + col;
+        data[idx] *= <span class="num">2.0f</span>;
+    }
+}
+
+<span class="type">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+    <span class="cm">// 1D example</span>
+    <span class="kw">const</span> <span class="type">int</span> N = <span class="num">1000</span>;
+    <span class="type">float</span> *d_data;
+    <span class="fn">cudaMalloc</span>(&amp;d_data, N * <span class="kw">sizeof</span>(<span class="type">float</span>));
+    <span class="fn">cudaMemset</span>(d_data, <span class="num">0</span>, N * <span class="kw">sizeof</span>(<span class="type">float</span>));
+
+    <span class="type">int</span> blockSize = <span class="num">256</span>;
+    <span class="type">int</span> gridSize = (N + blockSize - <span class="num">1</span>) / blockSize;
+    <span class="fn">kernel1D</span><span class="fn">&lt;&lt;&lt;</span>gridSize, blockSize<span class="fn">&gt;&gt;&gt;</span>(d_data, N);
+
+    <span class="cm">// 2D example</span>
+    <span class="kw">const</span> <span class="type">int</span> W = <span class="num">1024</span>, H = <span class="num">768</span>;
+    <span class="type">float</span> *d_img;
+    <span class="fn">cudaMalloc</span>(&amp;d_img, W * H * <span class="kw">sizeof</span>(<span class="type">float</span>));
+    <span class="fn">cudaMemset</span>(d_img, <span class="num">0</span>, W * H * <span class="kw">sizeof</span>(<span class="type">float</span>));
+
+    <span class="type">dim3</span> block2d(<span class="num">16</span>, <span class="num">16</span>);
+    <span class="type">dim3</span> grid2d((W + <span class="num">15</span>) / <span class="num">16</span>, (H + <span class="num">15</span>) / <span class="num">16</span>);
+    <span class="fn">kernel2D</span><span class="fn">&lt;&lt;&lt;</span>grid2d, block2d<span class="fn">&gt;&gt;&gt;</span>(d_img, W, H);
+
+    <span class="fn">cudaFree</span>(d_data);
+    <span class="fn">cudaFree</span>(d_img);
+    <span class="fn">printf</span>(<span class="str">"Launch configurations executed successfully.\n"</span>);
+
+    <span class="kw">return</span> <span class="num">0</span>;
+}</code></pre>
+    </div>
+
+    <div class="callout">
+        <div class="callout-label">Rule of Thumb</div>
+        <p>Start with <strong>256 threads per block</strong>. If you need more shared memory per block, reduce to 128. Only increase to 512 or 1024 if profiling shows it helps. Always use the CUDA occupancy calculator for production code.</p>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ SLIDE 05 — Warp Execution ═══════════════════════════════ -->
+<section class="slide" id="slide-05">
+    <div class="slide-number">05</div>
+    <h2>Warp Execution in Practice</h2>
+
+    <p>The GPU doesn't execute individual threads — it executes <strong>warps</strong> of 32 threads in lockstep. Understanding warp behaviour is essential for writing fast CUDA code.</p>
+
+    <h3>Warps Within a Block</h3>
+    <p>A block of 256 threads is divided into 8 warps. Threads are assigned to warps by their linear index within the block:</p>
+
+    <div style="padding: 1.25rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; margin: 1rem 0;">
+        <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); text-align: center; margin-bottom: 0.75rem;">Block of 256 threads = 8 warps</div>
+        <div style="display: flex; flex-direction: column; gap: 4px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-family: var(--font-mono); font-size: 0.6rem; color: var(--accent); min-width: 55px; text-align: right;">Warp 0:</span>
+                <div style="display: flex; gap: 1px; flex: 1;">
+                    <div style="flex: 1; background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--accent); text-align: center;">T0</div>
+                    <div style="flex: 1; background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--accent); text-align: center;">T1</div>
+                    <div style="flex: 1; background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--accent); text-align: center;">...</div>
+                    <div style="flex: 1; background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--accent); text-align: center;">T31</div>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-family: var(--font-mono); font-size: 0.6rem; color: #d2a8ff; min-width: 55px; text-align: right;">Warp 1:</span>
+                <div style="display: flex; gap: 1px; flex: 1;">
+                    <div style="flex: 1; background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #d2a8ff; text-align: center;">T32</div>
+                    <div style="flex: 1; background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #d2a8ff; text-align: center;">T33</div>
+                    <div style="flex: 1; background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #d2a8ff; text-align: center;">...</div>
+                    <div style="flex: 1; background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #d2a8ff; text-align: center;">T63</div>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-family: var(--font-mono); font-size: 0.6rem; color: var(--text-secondary); min-width: 55px; text-align: right;">...</span>
+                <div style="flex: 1; text-align: center; font-family: var(--font-mono); font-size: 0.5rem; color: var(--text-secondary); padding: 0.15rem;">...</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+                <span style="font-family: var(--font-mono); font-size: 0.6rem; color: #ffa657; min-width: 55px; text-align: right;">Warp 7:</span>
+                <div style="display: flex; gap: 1px; flex: 1;">
+                    <div style="flex: 1; background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #ffa657; text-align: center;">T224</div>
+                    <div style="flex: 1; background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #ffa657; text-align: center;">T225</div>
+                    <div style="flex: 1; background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #ffa657; text-align: center;">...</div>
+                    <div style="flex: 1; background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #ffa657; text-align: center;">T255</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h3>Block Boundaries</h3>
+    <p>Warps <strong>never span block boundaries</strong>. If your block has 100 threads, the last warp (threads 96–127) will have 4 active threads and 28 idle lanes — wasted compute cycles.</p>
+
+    <div class="diagram-flow">
+        <div class="diagram-box dim">Block 0: Warps 0–3</div>
+        <div class="diagram-arrow">|</div>
+        <div class="diagram-box dim">Block 1: Warps 0–3</div>
+        <div class="diagram-arrow">|</div>
+        <div class="diagram-box dim">Block 2: Warps 0–3</div>
+    </div>
+
+    <h3>Warp Divergence</h3>
+    <p>When threads in the same warp take different branches of an <code>if/else</code>, the warp must execute <strong>both paths serially</strong>, masking inactive threads. This is called <strong>warp divergence</strong> and it halves throughput in the worst case.</p>
+
+    <div class="code-block">
+        <div class="code-header">warp_divergence.cu — Divergent vs. non-divergent branching</div>
+        <pre><code><span class="dir">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+<span class="dir">#include</span> <span class="str">&lt;cuda_runtime.h&gt;</span>
+
+<span class="cm">// BAD: Divergent — threads within the same warp take different paths</span>
+<span class="kw">__global__</span> <span class="kw">void</span> <span class="fn">divergentKernel</span>(<span class="type">float</span> *data, <span class="type">int</span> n) {
+    <span class="type">int</span> idx = blockIdx.x * blockDim.x + threadIdx.x;
+    <span class="kw">if</span> (idx &lt; n) {
+        <span class="kw">if</span> (threadIdx.x % <span class="num">2</span> == <span class="num">0</span>) {   <span class="cm">// Even threads in warp go here</span>
+            data[idx] = data[idx] * <span class="num">2.0f</span>;
+        } <span class="kw">else</span> {                      <span class="cm">// Odd threads in warp go here</span>
+            data[idx] = data[idx] + <span class="num">1.0f</span>;
+        }
+    }
+}
+
+<span class="cm">// GOOD: Non-divergent — entire warps take the same path</span>
+<span class="kw">__global__</span> <span class="kw">void</span> <span class="fn">nonDivergentKernel</span>(<span class="type">float</span> *data, <span class="type">int</span> n) {
+    <span class="type">int</span> idx = blockIdx.x * blockDim.x + threadIdx.x;
+    <span class="kw">if</span> (idx &lt; n) {
+        <span class="type">int</span> warpId = threadIdx.x / <span class="num">32</span>;
+        <span class="kw">if</span> (warpId % <span class="num">2</span> == <span class="num">0</span>) {         <span class="cm">// Even warps go here (all 32 threads)</span>
+            data[idx] = data[idx] * <span class="num">2.0f</span>;
+        } <span class="kw">else</span> {                      <span class="cm">// Odd warps go here (all 32 threads)</span>
+            data[idx] = data[idx] + <span class="num">1.0f</span>;
+        }
+    }
+}
+
+<span class="type">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+    <span class="kw">const</span> <span class="type">int</span> N = <span class="num">1024</span>;
+    <span class="type">size_t</span> bytes = N * <span class="kw">sizeof</span>(<span class="type">float</span>);
+
+    <span class="type">float</span> *h_data = (<span class="type">float</span> *)<span class="fn">malloc</span>(bytes);
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; N; i++) h_data[i] = <span class="num">1.0f</span>;
+
+    <span class="type">float</span> *d_data;
+    <span class="fn">cudaMalloc</span>(&amp;d_data, bytes);
+    <span class="fn">cudaMemcpy</span>(d_data, h_data, bytes, cudaMemcpyHostToDevice);
+
+    <span class="type">int</span> blockSize = <span class="num">256</span>;
+    <span class="type">int</span> gridSize = (N + blockSize - <span class="num">1</span>) / blockSize;
+
+    <span class="cm">// Run divergent version</span>
+    <span class="fn">divergentKernel</span><span class="fn">&lt;&lt;&lt;</span>gridSize, blockSize<span class="fn">&gt;&gt;&gt;</span>(d_data, N);
+    <span class="fn">cudaDeviceSynchronize</span>();
+
+    <span class="cm">// Reset and run non-divergent version</span>
+    <span class="fn">cudaMemcpy</span>(d_data, h_data, bytes, cudaMemcpyHostToDevice);
+    <span class="fn">nonDivergentKernel</span><span class="fn">&lt;&lt;&lt;</span>gridSize, blockSize<span class="fn">&gt;&gt;&gt;</span>(d_data, N);
+    <span class="fn">cudaDeviceSynchronize</span>();
+
+    <span class="fn">printf</span>(<span class="str">"Warp divergence demo complete.\n"</span>);
+
+    <span class="fn">cudaFree</span>(d_data);
+    <span class="fn">free</span>(h_data);
+
+    <span class="kw">return</span> <span class="num">0</span>;
+}</code></pre>
+    </div>
+
+    <h3>Visualising Divergence</h3>
+    <p>In the <strong>divergent</strong> case, threads 0, 2, 4... execute the <code>if</code> branch while threads 1, 3, 5... are masked — then vice versa. Both passes happen; no thread is skipped.</p>
+
+    <div style="padding: 1.25rem; background: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; margin: 1rem 0;">
+        <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-secondary); text-align: center; margin-bottom: 0.5rem;">Warp 0 (threads 0–31) — divergent if (threadIdx.x % 2)</div>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+            <div>
+                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: var(--accent); margin-bottom: 3px;">Pass 1 — if branch (even threads active):</div>
+                <div style="display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px;">
+                    <div class="warp-thread active">0</div><div class="warp-thread diverged">1</div><div class="warp-thread active">2</div><div class="warp-thread diverged">3</div>
+                    <div class="warp-thread active">4</div><div class="warp-thread diverged">5</div><div class="warp-thread active">6</div><div class="warp-thread diverged">7</div>
+                    <div class="warp-thread active">8</div><div class="warp-thread diverged">9</div><div class="warp-thread active">10</div><div class="warp-thread diverged">11</div>
+                    <div class="warp-thread active">12</div><div class="warp-thread diverged">13</div><div class="warp-thread active">14</div><div class="warp-thread diverged">15</div>
+                    <div class="warp-thread active">16</div><div class="warp-thread diverged">17</div><div class="warp-thread active">18</div><div class="warp-thread diverged">19</div>
+                    <div class="warp-thread active">20</div><div class="warp-thread diverged">21</div><div class="warp-thread active">22</div><div class="warp-thread diverged">23</div>
+                    <div class="warp-thread active">24</div><div class="warp-thread diverged">25</div><div class="warp-thread active">26</div><div class="warp-thread diverged">27</div>
+                    <div class="warp-thread active">28</div><div class="warp-thread diverged">29</div><div class="warp-thread active">30</div><div class="warp-thread diverged">31</div>
+                </div>
+            </div>
+            <div>
+                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #ff7b72; margin-bottom: 3px;">Pass 2 — else branch (odd threads active):</div>
+                <div style="display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px;">
+                    <div class="warp-thread diverged">0</div><div class="warp-thread active">1</div><div class="warp-thread diverged">2</div><div class="warp-thread active">3</div>
+                    <div class="warp-thread diverged">4</div><div class="warp-thread active">5</div><div class="warp-thread diverged">6</div><div class="warp-thread active">7</div>
+                    <div class="warp-thread diverged">8</div><div class="warp-thread active">9</div><div class="warp-thread diverged">10</div><div class="warp-thread active">11</div>
+                    <div class="warp-thread diverged">12</div><div class="warp-thread active">13</div><div class="warp-thread diverged">14</div><div class="warp-thread active">15</div>
+                    <div class="warp-thread diverged">16</div><div class="warp-thread active">17</div><div class="warp-thread diverged">18</div><div class="warp-thread active">19</div>
+                    <div class="warp-thread diverged">20</div><div class="warp-thread active">21</div><div class="warp-thread diverged">22</div><div class="warp-thread active">23</div>
+                    <div class="warp-thread diverged">24</div><div class="warp-thread active">25</div><div class="warp-thread diverged">26</div><div class="warp-thread active">27</div>
+                    <div class="warp-thread diverged">28</div><div class="warp-thread active">29</div><div class="warp-thread diverged">30</div><div class="warp-thread active">31</div>
+                </div>
+            </div>
+        </div>
+        <div style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-secondary); text-align: center; margin-top: 0.5rem;">
+            <span style="color: var(--accent);">Green</span> = active &nbsp; <span style="color: #ff7b72;">Red</span> = masked (idle)
+        </div>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ SLIDE 06 — Occupancy Preview ═══════════════════════════════ -->
+<section class="slide" id="slide-06">
+    <div class="slide-number">06</div>
+    <h2>Occupancy Preview</h2>
+
+    <p><strong>Occupancy</strong> is the ratio of active warps to the maximum warps an SM can support. Higher occupancy helps hide memory latency — but maximum occupancy isn't always the goal.</p>
+
+    <h3>What Limits Occupancy?</h3>
+    <div class="diagram-grid cols-3">
+        <div class="diagram-panel accent-border">
+            <h4>Block Size</h4>
+            <p>Larger blocks = fewer blocks per SM. If blockSize=1024, only 1–2 blocks can fit on an SM, leaving less scheduling flexibility.</p>
+        </div>
+        <div class="diagram-panel accent-border">
+            <h4>Registers</h4>
+            <p>Each thread uses registers. If your kernel uses 64 registers/thread, a 256-thread block needs 16,384 registers — that may exceed the SM's register file.</p>
+        </div>
+        <div class="diagram-panel accent-border">
+            <h4>Shared Memory</h4>
+            <p>Shared memory is partitioned among blocks. If each block uses 32 KB and the SM has 96 KB, only 3 blocks can be resident.</p>
+        </div>
+    </div>
+
+    <h3>Occupancy vs. Block Size</h3>
+    <div class="table-wrap">
+        <table>
+            <tr>
+                <th>Block Size</th>
+                <th>Warps/Block</th>
+                <th>Max Blocks/SM</th>
+                <th>Active Warps</th>
+                <th>Occupancy (of 48)</th>
+            </tr>
+            <tr>
+                <td>64</td>
+                <td>2</td>
+                <td>16</td>
+                <td>32</td>
+                <td style="color: #ffa657;">67%</td>
+            </tr>
+            <tr>
+                <td>128</td>
+                <td>4</td>
+                <td>12</td>
+                <td>48</td>
+                <td style="color: var(--accent); font-weight: 600;">100%</td>
+            </tr>
+            <tr>
+                <td>256</td>
+                <td>8</td>
+                <td>6</td>
+                <td>48</td>
+                <td style="color: var(--accent); font-weight: 600;">100%</td>
+            </tr>
+            <tr>
+                <td>512</td>
+                <td>16</td>
+                <td>3</td>
+                <td>48</td>
+                <td style="color: var(--accent); font-weight: 600;">100%</td>
+            </tr>
+            <tr>
+                <td>1024</td>
+                <td>32</td>
+                <td>1</td>
+                <td>32</td>
+                <td style="color: #ffa657;">67%</td>
+            </tr>
+        </table>
+    </div>
+    <p style="font-size: 0.85rem;"><em>Example for a GPU with max 48 warps/SM and max 16 blocks/SM. Register and shared memory constraints not shown — they can further reduce these numbers.</em></p>
+
+    <div class="callout">
+        <div class="callout-label">Coming in Tutorial 04</div>
+        <p>The memory hierarchy — global, shared, local, constant, and texture memory — is the single biggest factor in CUDA performance. Occupancy matters, but <strong>memory access patterns</strong> matter more. We'll cover this in depth next.</p>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ SLIDE 07 — Exercises ═══════════════════════════════ -->
+<section class="slide" id="slide-07">
+    <div class="slide-number">07</div>
+    <h2>Exercises</h2>
+
+    <h3>Exercise 1: 2D Image Brightness Adjustment</h3>
+    <p>Write a kernel that increases the brightness of each pixel by a given amount. Use a 2D grid to match the image dimensions. Clamp values to [0, 255].</p>
+
+    <div class="code-block">
+        <div class="code-header">brightness.cu — Complete compilable exercise</div>
+        <pre><code><span class="dir">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+<span class="dir">#include</span> <span class="str">&lt;stdlib.h&gt;</span>
+<span class="dir">#include</span> <span class="str">&lt;cuda_runtime.h&gt;</span>
+
+<span class="kw">__global__</span> <span class="kw">void</span> <span class="fn">adjustBrightness</span>(<span class="type">unsigned</span> <span class="type">char</span> *image,
+                                  <span class="type">int</span> width, <span class="type">int</span> height,
+                                  <span class="type">int</span> adjustment) {
+    <span class="type">int</span> col = blockIdx.x * blockDim.x + threadIdx.x;
+    <span class="type">int</span> row = blockIdx.y * blockDim.y + threadIdx.y;
+
+    <span class="kw">if</span> (col &lt; width &amp;&amp; row &lt; height) {
+        <span class="type">int</span> idx = row * width + col;
+        <span class="type">int</span> newVal = image[idx] + adjustment;
+
+        <span class="cm">// Clamp to [0, 255]</span>
+        <span class="kw">if</span> (newVal &gt; <span class="num">255</span>) newVal = <span class="num">255</span>;
+        <span class="kw">if</span> (newVal &lt; <span class="num">0</span>)   newVal = <span class="num">0</span>;
+
+        image[idx] = (<span class="type">unsigned</span> <span class="type">char</span>)newVal;
+    }
+}
+
+<span class="type">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+    <span class="kw">const</span> <span class="type">int</span> WIDTH  = <span class="num">1920</span>;
+    <span class="kw">const</span> <span class="type">int</span> HEIGHT = <span class="num">1080</span>;
+    <span class="kw">const</span> <span class="type">int</span> BRIGHTNESS_INCREASE = <span class="num">50</span>;
+    <span class="type">size_t</span> bytes = WIDTH * HEIGHT * <span class="kw">sizeof</span>(<span class="type">unsigned</span> <span class="type">char</span>);
+
+    <span class="cm">// Create a test image (grayscale, all pixels at 100)</span>
+    <span class="type">unsigned</span> <span class="type">char</span> *h_image = (<span class="type">unsigned</span> <span class="type">char</span> *)<span class="fn">malloc</span>(bytes);
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; WIDTH * HEIGHT; i++) {
+        h_image[i] = <span class="num">100</span>;
+    }
+
+    <span class="cm">// Allocate and copy to device</span>
+    <span class="type">unsigned</span> <span class="type">char</span> *d_image;
+    <span class="fn">cudaMalloc</span>(&amp;d_image, bytes);
+    <span class="fn">cudaMemcpy</span>(d_image, h_image, bytes, cudaMemcpyHostToDevice);
+
+    <span class="cm">// Launch with 2D configuration</span>
+    <span class="type">dim3</span> block(<span class="num">16</span>, <span class="num">16</span>);  <span class="cm">// 256 threads per block</span>
+    <span class="type">dim3</span> grid(
+        (WIDTH  + block.x - <span class="num">1</span>) / block.x,
+        (HEIGHT + block.y - <span class="num">1</span>) / block.y
+    );
+    <span class="fn">adjustBrightness</span><span class="fn">&lt;&lt;&lt;</span>grid, block<span class="fn">&gt;&gt;&gt;</span>(d_image, WIDTH, HEIGHT,
+                                           BRIGHTNESS_INCREASE);
+
+    <span class="cm">// Copy back and verify</span>
+    <span class="fn">cudaMemcpy</span>(h_image, d_image, bytes, cudaMemcpyDeviceToHost);
+
+    <span class="type">int</span> errors = <span class="num">0</span>;
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; WIDTH * HEIGHT; i++) {
+        <span class="kw">if</span> (h_image[i] != <span class="num">150</span>) errors++;  <span class="cm">// 100 + 50 = 150</span>
+    }
+    <span class="fn">printf</span>(<span class="str">"Brightness adjustment (%dx%d): %s (%d errors)\n"</span>,
+           WIDTH, HEIGHT, errors == <span class="num">0</span> ? <span class="str">"PASSED"</span> : <span class="str">"FAILED"</span>, errors);
+
+    <span class="fn">cudaFree</span>(d_image);
+    <span class="fn">free</span>(h_image);
+
+    <span class="kw">return</span> <span class="num">0</span>;
+}</code></pre>
+    </div>
+
+    <h3>Exercise 2: Compare 1D vs 2D Launch Configurations</h3>
+    <p>Process the same 1920&times;1080 image using both a 1D and 2D launch configuration. Verify both produce identical results. Think about which is more natural for image data.</p>
+
+    <div class="code-block">
+        <div class="code-header">compare_launch.cu — 1D vs 2D for the same problem</div>
+        <pre><code><span class="dir">#include</span> <span class="str">&lt;stdio.h&gt;</span>
+<span class="dir">#include</span> <span class="str">&lt;stdlib.h&gt;</span>
+<span class="dir">#include</span> <span class="str">&lt;string.h&gt;</span>
+<span class="dir">#include</span> <span class="str">&lt;cuda_runtime.h&gt;</span>
+
+<span class="cm">// 1D kernel — treats the image as a flat array</span>
+<span class="kw">__global__</span> <span class="kw">void</span> <span class="fn">brighten1D</span>(<span class="type">unsigned</span> <span class="type">char</span> *image, <span class="type">int</span> totalPixels, <span class="type">int</span> adj) {
+    <span class="type">int</span> idx = blockIdx.x * blockDim.x + threadIdx.x;
+    <span class="kw">if</span> (idx &lt; totalPixels) {
+        <span class="type">int</span> val = image[idx] + adj;
+        <span class="kw">if</span> (val &gt; <span class="num">255</span>) val = <span class="num">255</span>;
+        <span class="kw">if</span> (val &lt; <span class="num">0</span>)   val = <span class="num">0</span>;
+        image[idx] = (<span class="type">unsigned</span> <span class="type">char</span>)val;
+    }
+}
+
+<span class="cm">// 2D kernel — uses row/col indexing</span>
+<span class="kw">__global__</span> <span class="kw">void</span> <span class="fn">brighten2D</span>(<span class="type">unsigned</span> <span class="type">char</span> *image, <span class="type">int</span> w, <span class="type">int</span> h, <span class="type">int</span> adj) {
+    <span class="type">int</span> col = blockIdx.x * blockDim.x + threadIdx.x;
+    <span class="type">int</span> row = blockIdx.y * blockDim.y + threadIdx.y;
+    <span class="kw">if</span> (col &lt; w &amp;&amp; row &lt; h) {
+        <span class="type">int</span> idx = row * w + col;
+        <span class="type">int</span> val = image[idx] + adj;
+        <span class="kw">if</span> (val &gt; <span class="num">255</span>) val = <span class="num">255</span>;
+        <span class="kw">if</span> (val &lt; <span class="num">0</span>)   val = <span class="num">0</span>;
+        image[idx] = (<span class="type">unsigned</span> <span class="type">char</span>)val;
+    }
+}
+
+<span class="type">int</span> <span class="fn">main</span>(<span class="kw">void</span>) {
+    <span class="kw">const</span> <span class="type">int</span> W = <span class="num">1920</span>, H = <span class="num">1080</span>;
+    <span class="kw">const</span> <span class="type">int</span> TOTAL = W * H;
+    <span class="kw">const</span> <span class="type">int</span> ADJ = <span class="num">30</span>;
+    <span class="type">size_t</span> bytes = TOTAL * <span class="kw">sizeof</span>(<span class="type">unsigned</span> <span class="type">char</span>);
+
+    <span class="cm">// Host arrays</span>
+    <span class="type">unsigned</span> <span class="type">char</span> *h_orig    = (<span class="type">unsigned</span> <span class="type">char</span> *)<span class="fn">malloc</span>(bytes);
+    <span class="type">unsigned</span> <span class="type">char</span> *h_result1 = (<span class="type">unsigned</span> <span class="type">char</span> *)<span class="fn">malloc</span>(bytes);
+    <span class="type">unsigned</span> <span class="type">char</span> *h_result2 = (<span class="type">unsigned</span> <span class="type">char</span> *)<span class="fn">malloc</span>(bytes);
+
+    <span class="kw">for</span> (<span class="type">int</span> i = <span class="num">0</span>; i &lt; TOTAL; i++) {
+        h_orig[i] = (<span class="type">unsigned</span> <span class="type">char</span>)(i % <span class="num">256</span>);
+    }
+
+    <span class="type">unsigned</span> <span class="type">char</span> *d_image;
+    <span class="fn">cudaMalloc</span>(&amp;d_image, bytes);
+
+    <span class="cm">// --- 1D Launch ---</span>
+    <span class="fn">cudaMemcpy</span>(d_image, h_orig, bytes, cudaMemcpyHostToDevice);
+    <span class="type">int</span> blockSize1D = <span class="num">256</span>;
+    <span class="type">int</span> gridSize1D = (TOTAL + blockSize1D - <span class="num">1</span>) / blockSize1D;
+    <span class="fn">brighten1D</span><span class="fn">&lt;&lt;&lt;</span>gridSize1D, blockSize1D<span class="fn">&gt;&gt;&gt;</span>(d_image, TOTAL, ADJ);
+    <span class="fn">cudaMemcpy</span>(h_result1, d_image, bytes, cudaMemcpyDeviceToHost);
+
+    <span class="cm">// --- 2D Launch ---</span>
+    <span class="fn">cudaMemcpy</span>(d_image, h_orig, bytes, cudaMemcpyHostToDevice);
+    <span class="type">dim3</span> block2D(<span class="num">16</span>, <span class="num">16</span>);
+    <span class="type">dim3</span> grid2D((W + <span class="num">15</span>) / <span class="num">16</span>, (H + <span class="num">15</span>) / <span class="num">16</span>);
+    <span class="fn">brighten2D</span><span class="fn">&lt;&lt;&lt;</span>grid2D, block2D<span class="fn">&gt;&gt;&gt;</span>(d_image, W, H, ADJ);
+    <span class="fn">cudaMemcpy</span>(h_result2, d_image, bytes, cudaMemcpyDeviceToHost);
+
+    <span class="cm">// Compare results</span>
+    <span class="type">int</span> match = (<span class="fn">memcmp</span>(h_result1, h_result2, bytes) == <span class="num">0</span>);
+    <span class="fn">printf</span>(<span class="str">"1D vs 2D results: %s\n"</span>, match ? <span class="str">"MATCH"</span> : <span class="str">"DIFFER"</span>);
+
+    <span class="fn">cudaFree</span>(d_image);
+    <span class="fn">free</span>(h_orig);
+    <span class="fn">free</span>(h_result1);
+    <span class="fn">free</span>(h_result2);
+
+    <span class="kw">return</span> <span class="num">0</span>;
+}</code></pre>
+    </div>
+
+    <div class="callout">
+        <div class="callout-label">Challenge</div>
+        <p>Modify the brightness kernel to handle RGB images (3 channels per pixel). Each thread should process all 3 channels of a single pixel. How does this change your indexing?</p>
+    </div>
+</section>
+
+<!-- ═══════════════════════════════ SLIDE 08 — Summary ═══════════════════════════════ -->
+<section class="slide" id="slide-08">
+    <div class="slide-number">08</div>
+    <h2>Summary &amp; Next Steps</h2>
+
+    <h3>What We Covered</h3>
+    <ul>
+        <li><strong>Thread hierarchy</strong> — Grid &rarr; Block &rarr; Thread, in 1D, 2D, or 3D configurations using the <code>dim3</code> type.</li>
+        <li><strong>1D indexing</strong> — <code>blockIdx.x * blockDim.x + threadIdx.x</code> gives a unique global index for each thread.</li>
+        <li><strong>2D indexing</strong> — Separate row/col calculations with row-major linear indexing for matrices and images.</li>
+        <li><strong>Launch configuration</strong> — Use 128 or 256 threads per block, compute grid size with ceiling division, always check boundaries.</li>
+        <li><strong>Warp execution</strong> — 32 threads per warp, lockstep execution, and the performance cost of warp divergence.</li>
+        <li><strong>Occupancy</strong> — Block size, registers, and shared memory all affect how many warps can be active on an SM.</li>
+    </ul>
+
+    <h3>Key Takeaways</h3>
+    <div class="diagram-grid cols-2">
+        <div class="diagram-panel accent-border">
+            <h4>Index = Block * BlockDim + Thread</h4>
+            <p>This is the most important formula in CUDA. Every kernel starts with computing the global thread index from the built-in variables.</p>
+        </div>
+        <div class="diagram-panel accent-border">
+            <h4>Think in Warps, Not Threads</h4>
+            <p>The warp is the true unit of execution. Keep block sizes as multiples of 32. Avoid divergent branches within a warp.</p>
+        </div>
+    </div>
+
+    <h3>Next Tutorial</h3>
+    <div class="callout">
+        <div class="callout-label">Up Next — Tutorial 04</div>
+        <p><strong><a href="https://brendanjameslynskey.github.io/CUDA_04_Memory_Hierarchy/" style="color: var(--accent); text-decoration: none;">Memory Hierarchy</a></strong> — global, shared, local, constant, and texture memory. Learn how memory access patterns dominate CUDA performance, and how to use shared memory to achieve near-peak bandwidth.</p>
+    </div>
+</section>
+
+<!-- ════════════════════════════════════ Footer ════════════════════════════════════ -->
+<footer class="footer">
+    <p>Part of the <a href="https://github.com/BrendanJamesLynskey/LLMs#cuda-programming">CUDA Programming Series</a></p>
+    <p style="margin-top: 0.5rem; font-size: 0.8rem; color: var(--text-secondary);">Thread Hierarchy &amp; Indexing — Tutorial 03 of 10</p>
+</footer>
+
+<script>
+    // Smooth scroll for table-of-contents links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function (e) {
+            e.preventDefault();
+            const target = document.querySelector(this.getAttribute('href'));
+            if (target) {
+                target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
+    });
+
+    // Subtle fade-in animation for slides on scroll
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    }, { threshold: 0.1 });
+
+    document.querySelectorAll('.slide').forEach(slide => {
+        slide.style.opacity = '0';
+        slide.style.transform = 'translateY(30px)';
+        slide.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(slide);
+    });
+</script>
+
+</body>
+</html>
