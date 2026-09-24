@@ -9,15 +9,15 @@
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
-            --bg-primary: #0a0a0a;
-            --bg-card: #0d1117;
-            --bg-code: #161b22;
-            --text-primary: #e6edf3;
-            --text-secondary: #8b949e;
-            --accent: #76B900;
-            --accent-dim: #76B90044;
-            --accent-glow: #76B90033;
-            --border: #21262d;
+            --bg-primary: #1b1b1a;
+            --bg-card: #212120;
+            --bg-code: #292928;
+            --text-primary: #edede7;
+            --text-secondary: #9b9b95;
+            --accent: #b8b315;
+            --accent-dim: #b8b31544;
+            --accent-glow: #b8b31533;
+            --border: #363633;
             --font-display: 'Space Grotesk', sans-serif;
             --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
             --font-body: 'Inter', sans-serif;
@@ -228,7 +228,7 @@
             font-family: var(--font-mono);
             font-size: 0.75rem;
             color: var(--accent);
-            background: rgba(118, 185, 0, 0.08);
+            background: rgba(184,179,21,0.08);
             padding: 0.4rem 1rem;
             border-bottom: 1px solid var(--border);
         }
@@ -243,18 +243,18 @@
             font-family: var(--font-mono);
             font-size: 0.85rem;
             line-height: 1.6;
-            color: #c9d1d9;
+            color: #d5d5cf;
         }
 
         /* Syntax highlighting (manual) */
-        .kw { color: #ff7b72; }
-        .fn { color: #d2a8ff; }
-        .str { color: #a5d6ff; }
-        .cm { color: #8b949e; font-style: italic; }
-        .num { color: #79c0ff; }
-        .type { color: #ffa657; }
-        .dir { color: #ff7b72; }
-        .mac { color: #ffa657; }
+        .kw { color: #e57d63; }
+        .fn { color: #d1c2e1; }
+        .str { color: #c9dbe2; }
+        .cm { color: #9b9b95; font-style: italic; }
+        .num { color: #afcbd8; }
+        .type { color: #e0b172; }
+        .dir { color: #e57d63; }
+        .mac { color: #e0b172; }
 
         /* ── Tables ── */
         .table-wrap {
@@ -292,7 +292,7 @@
         }
 
         tr:nth-child(even) td {
-            background: rgba(13, 17, 23, 0.5);
+            background: rgba(33,33,32,0.5);
         }
 
         /* ── Diagrams ── */
@@ -324,7 +324,7 @@
         .diagram-box.accent {
             border-color: var(--accent);
             color: var(--accent);
-            background: rgba(118, 185, 0, 0.08);
+            background: rgba(184,179,21,0.08);
         }
 
         .diagram-box.dim {
@@ -400,7 +400,7 @@
         .hierarchy-item.accent {
             border-color: var(--accent);
             color: var(--accent);
-            background: rgba(118, 185, 0, 0.08);
+            background: rgba(184,179,21,0.08);
         }
 
         /* Grid diagram */
@@ -492,15 +492,15 @@
         }
 
         .warp-thread.active {
-            background: rgba(118, 185, 0, 0.15);
+            background: rgba(184,179,21,0.15);
             border-color: var(--accent);
             color: var(--accent);
         }
 
         .warp-thread.diverged {
-            background: rgba(255, 123, 114, 0.12);
-            border-color: #ff7b72;
-            color: #ff7b72;
+            background: rgba(229,125,99,0.12);
+            border-color: #e57d63;
+            color: #e57d63;
         }
 
         /* ── Contents list ── */
@@ -566,27 +566,27 @@
         }
 
         .thread-cell.highlight {
-            background: rgba(118, 185, 0, 0.15);
+            background: rgba(184,179,21,0.15);
             border-color: var(--accent);
             color: var(--accent);
         }
 
         .thread-cell.highlight-alt {
-            background: rgba(210, 168, 255, 0.12);
-            border-color: #d2a8ff;
-            color: #d2a8ff;
+            background: rgba(209,194,225,0.12);
+            border-color: #d1c2e1;
+            color: #d1c2e1;
         }
 
         .thread-cell.highlight-blue {
-            background: rgba(121, 192, 255, 0.12);
-            border-color: #79c0ff;
-            color: #79c0ff;
+            background: rgba(175,203,216,0.12);
+            border-color: #afcbd8;
+            color: #afcbd8;
         }
 
         .thread-cell.highlight-orange {
-            background: rgba(255, 166, 87, 0.12);
-            border-color: #ffa657;
-            color: #ffa657;
+            background: rgba(224,177,114,0.12);
+            border-color: #e0b172;
+            color: #e0b172;
         }
 
         .thread-cell.header {
@@ -756,7 +756,7 @@
         <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); margin-bottom: 0.75rem; text-align: center;">Grid: 4 blocks &times; 8 threads = 32 threads total</div>
         <div style="display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;">
             <!-- Block 0 -->
-            <div style="border: 2px solid var(--accent); border-radius: 6px; padding: 0.5rem; background: rgba(118,185,0,0.05);">
+            <div style="border: 2px solid var(--accent); border-radius: 6px; padding: 0.5rem; background: rgba(184,179,21,0.05);">
                 <div style="font-family: var(--font-mono); font-size: 0.6rem; color: var(--accent); text-align: center; margin-bottom: 0.3rem;">Block 0</div>
                 <div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px;">
                     <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T0</div>
@@ -770,8 +770,8 @@
                 </div>
             </div>
             <!-- Block 1 -->
-            <div style="border: 2px solid #d2a8ff; border-radius: 6px; padding: 0.5rem; background: rgba(210,168,255,0.05);">
-                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #d2a8ff; text-align: center; margin-bottom: 0.3rem;">Block 1</div>
+            <div style="border: 2px solid #d1c2e1; border-radius: 6px; padding: 0.5rem; background: rgba(209,194,225,0.05);">
+                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #d1c2e1; text-align: center; margin-bottom: 0.3rem;">Block 1</div>
                 <div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px;">
                     <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T0</div>
                     <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T1</div>
@@ -784,8 +784,8 @@
                 </div>
             </div>
             <!-- Block 2 -->
-            <div style="border: 2px solid #79c0ff; border-radius: 6px; padding: 0.5rem; background: rgba(121,192,255,0.05);">
-                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #79c0ff; text-align: center; margin-bottom: 0.3rem;">Block 2</div>
+            <div style="border: 2px solid #afcbd8; border-radius: 6px; padding: 0.5rem; background: rgba(175,203,216,0.05);">
+                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #afcbd8; text-align: center; margin-bottom: 0.3rem;">Block 2</div>
                 <div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px;">
                     <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T0</div>
                     <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T1</div>
@@ -798,8 +798,8 @@
                 </div>
             </div>
             <!-- Block 3 -->
-            <div style="border: 2px solid #ffa657; border-radius: 6px; padding: 0.5rem; background: rgba(255,166,87,0.05);">
-                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #ffa657; text-align: center; margin-bottom: 0.3rem;">Block 3</div>
+            <div style="border: 2px solid #e0b172; border-radius: 6px; padding: 0.5rem; background: rgba(224,177,114,0.05);">
+                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #e0b172; text-align: center; margin-bottom: 0.3rem;">Block 3</div>
                 <div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px;">
                     <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T0</div>
                     <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--text-secondary); text-align: center;">T1</div>
@@ -837,7 +837,7 @@ kernel<span class="fn">&lt;&lt;&lt;</span>grid, block<span class="fn">&gt;&gt;&g
         <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--accent); margin-bottom: 0.75rem; text-align: center;">2D Grid (2&times;2 blocks) of 2D Blocks (4&times;4 threads) = 64 threads</div>
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 500px; margin: 0 auto;">
             <!-- Block (0,0) -->
-            <div style="border: 2px solid var(--accent); border-radius: 6px; padding: 0.5rem; background: rgba(118,185,0,0.05);">
+            <div style="border: 2px solid var(--accent); border-radius: 6px; padding: 0.5rem; background: rgba(184,179,21,0.05);">
                 <div style="font-family: var(--font-mono); font-size: 0.6rem; color: var(--accent); text-align: center; margin-bottom: 0.3rem;">Block (0,0)</div>
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;">
                     <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">0,0</div>
@@ -859,8 +859,8 @@ kernel<span class="fn">&lt;&lt;&lt;</span>grid, block<span class="fn">&gt;&gt;&g
                 </div>
             </div>
             <!-- Block (1,0) -->
-            <div style="border: 2px solid #d2a8ff; border-radius: 6px; padding: 0.5rem; background: rgba(210,168,255,0.05);">
-                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #d2a8ff; text-align: center; margin-bottom: 0.3rem;">Block (1,0)</div>
+            <div style="border: 2px solid #d1c2e1; border-radius: 6px; padding: 0.5rem; background: rgba(209,194,225,0.05);">
+                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #d1c2e1; text-align: center; margin-bottom: 0.3rem;">Block (1,0)</div>
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;">
                     <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">0,0</div>
                     <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">1,0</div>
@@ -881,8 +881,8 @@ kernel<span class="fn">&lt;&lt;&lt;</span>grid, block<span class="fn">&gt;&gt;&g
                 </div>
             </div>
             <!-- Block (0,1) -->
-            <div style="border: 2px solid #79c0ff; border-radius: 6px; padding: 0.5rem; background: rgba(121,192,255,0.05);">
-                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #79c0ff; text-align: center; margin-bottom: 0.3rem;">Block (0,1)</div>
+            <div style="border: 2px solid #afcbd8; border-radius: 6px; padding: 0.5rem; background: rgba(175,203,216,0.05);">
+                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #afcbd8; text-align: center; margin-bottom: 0.3rem;">Block (0,1)</div>
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;">
                     <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">0,0</div>
                     <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">1,0</div>
@@ -903,8 +903,8 @@ kernel<span class="fn">&lt;&lt;&lt;</span>grid, block<span class="fn">&gt;&gt;&g
                 </div>
             </div>
             <!-- Block (1,1) -->
-            <div style="border: 2px solid #ffa657; border-radius: 6px; padding: 0.5rem; background: rgba(255,166,87,0.05);">
-                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #ffa657; text-align: center; margin-bottom: 0.3rem;">Block (1,1)</div>
+            <div style="border: 2px solid #e0b172; border-radius: 6px; padding: 0.5rem; background: rgba(224,177,114,0.05);">
+                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #e0b172; text-align: center; margin-bottom: 0.3rem;">Block (1,1)</div>
                 <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 2px;">
                     <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">0,0</div>
                     <div style="background: var(--bg-code); border: 1px solid var(--border); border-radius: 2px; padding: 0.2rem; font-family: var(--font-mono); font-size: 0.4rem; color: var(--text-secondary); text-align: center;">1,0</div>
@@ -1111,83 +1111,83 @@ kernel<span class="fn">&lt;&lt;&lt;</span>grid, block<span class="fn">&gt;&gt;&g
         </div>
         <div style="display: grid; grid-template-columns: repeat(8, 1fr); gap: 2px; max-width: 500px; margin: 0 auto;">
             <!-- Row 0: Block(0,0) cols 0-3, Block(1,0) cols 4-7 -->
-            <div style="background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">0,0</div>
-            <div style="background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">1,0</div>
-            <div style="background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">2,0</div>
-            <div style="background: rgba(118,185,0,0.12); border-right: 2px solid var(--accent); border-top: 1px solid var(--accent); border-bottom: 1px solid var(--accent); border-left: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">3,0</div>
-            <div style="background: rgba(210,168,255,0.12); border-left: 2px solid #d2a8ff; border-top: 1px solid #d2a8ff; border-bottom: 1px solid #d2a8ff; border-right: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">4,0</div>
-            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">5,0</div>
-            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">6,0</div>
-            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">7,0</div>
+            <div style="background: rgba(184,179,21,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">0,0</div>
+            <div style="background: rgba(184,179,21,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">1,0</div>
+            <div style="background: rgba(184,179,21,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">2,0</div>
+            <div style="background: rgba(184,179,21,0.12); border-right: 2px solid var(--accent); border-top: 1px solid var(--accent); border-bottom: 1px solid var(--accent); border-left: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">3,0</div>
+            <div style="background: rgba(209,194,225,0.12); border-left: 2px solid #d1c2e1; border-top: 1px solid #d1c2e1; border-bottom: 1px solid #d1c2e1; border-right: 1px solid #d1c2e1; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d1c2e1; text-align: center;">4,0</div>
+            <div style="background: rgba(209,194,225,0.12); border: 1px solid #d1c2e1; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d1c2e1; text-align: center;">5,0</div>
+            <div style="background: rgba(209,194,225,0.12); border: 1px solid #d1c2e1; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d1c2e1; text-align: center;">6,0</div>
+            <div style="background: rgba(209,194,225,0.12); border: 1px solid #d1c2e1; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d1c2e1; text-align: center;">7,0</div>
             <!-- Row 1 -->
-            <div style="background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">0,1</div>
-            <div style="background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">1,1</div>
-            <div style="background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">2,1</div>
-            <div style="background: rgba(118,185,0,0.12); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">3,1</div>
-            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">4,1</div>
-            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">5,1</div>
-            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">6,1</div>
-            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">7,1</div>
+            <div style="background: rgba(184,179,21,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">0,1</div>
+            <div style="background: rgba(184,179,21,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">1,1</div>
+            <div style="background: rgba(184,179,21,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">2,1</div>
+            <div style="background: rgba(184,179,21,0.12); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">3,1</div>
+            <div style="background: rgba(209,194,225,0.12); border: 1px solid #d1c2e1; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d1c2e1; text-align: center;">4,1</div>
+            <div style="background: rgba(209,194,225,0.12); border: 1px solid #d1c2e1; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d1c2e1; text-align: center;">5,1</div>
+            <div style="background: rgba(209,194,225,0.12); border: 1px solid #d1c2e1; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d1c2e1; text-align: center;">6,1</div>
+            <div style="background: rgba(209,194,225,0.12); border: 1px solid #d1c2e1; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d1c2e1; text-align: center;">7,1</div>
             <!-- Row 2 -->
-            <div style="background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">0,2</div>
-            <div style="background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">1,2</div>
-            <div style="background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">2,2</div>
-            <div style="background: rgba(118,185,0,0.12); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">3,2</div>
-            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">4,2</div>
-            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">5,2</div>
-            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">6,2</div>
-            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">7,2</div>
+            <div style="background: rgba(184,179,21,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">0,2</div>
+            <div style="background: rgba(184,179,21,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">1,2</div>
+            <div style="background: rgba(184,179,21,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">2,2</div>
+            <div style="background: rgba(184,179,21,0.12); border: 1px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">3,2</div>
+            <div style="background: rgba(209,194,225,0.12); border: 1px solid #d1c2e1; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d1c2e1; text-align: center;">4,2</div>
+            <div style="background: rgba(209,194,225,0.12); border: 1px solid #d1c2e1; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d1c2e1; text-align: center;">5,2</div>
+            <div style="background: rgba(209,194,225,0.12); border: 1px solid #d1c2e1; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d1c2e1; text-align: center;">6,2</div>
+            <div style="background: rgba(209,194,225,0.12); border: 1px solid #d1c2e1; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d1c2e1; text-align: center;">7,2</div>
             <!-- Row 3: boundary between Block(0,0) and Block(0,1) -->
-            <div style="background: rgba(118,185,0,0.12); border: 1px solid var(--accent); border-bottom: 2px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">0,3</div>
-            <div style="background: rgba(118,185,0,0.12); border: 1px solid var(--accent); border-bottom: 2px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">1,3</div>
-            <div style="background: rgba(118,185,0,0.12); border: 1px solid var(--accent); border-bottom: 2px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">2,3</div>
-            <div style="background: rgba(118,185,0,0.12); border: 1px solid var(--accent); border-bottom: 2px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">3,3</div>
-            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-bottom: 2px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">4,3</div>
-            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-bottom: 2px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">5,3</div>
-            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-bottom: 2px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">6,3</div>
-            <div style="background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-bottom: 2px solid #d2a8ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d2a8ff; text-align: center;">7,3</div>
+            <div style="background: rgba(184,179,21,0.12); border: 1px solid var(--accent); border-bottom: 2px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">0,3</div>
+            <div style="background: rgba(184,179,21,0.12); border: 1px solid var(--accent); border-bottom: 2px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">1,3</div>
+            <div style="background: rgba(184,179,21,0.12); border: 1px solid var(--accent); border-bottom: 2px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">2,3</div>
+            <div style="background: rgba(184,179,21,0.12); border: 1px solid var(--accent); border-bottom: 2px solid var(--accent); border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: var(--accent); text-align: center;">3,3</div>
+            <div style="background: rgba(209,194,225,0.12); border: 1px solid #d1c2e1; border-bottom: 2px solid #d1c2e1; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d1c2e1; text-align: center;">4,3</div>
+            <div style="background: rgba(209,194,225,0.12); border: 1px solid #d1c2e1; border-bottom: 2px solid #d1c2e1; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d1c2e1; text-align: center;">5,3</div>
+            <div style="background: rgba(209,194,225,0.12); border: 1px solid #d1c2e1; border-bottom: 2px solid #d1c2e1; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d1c2e1; text-align: center;">6,3</div>
+            <div style="background: rgba(209,194,225,0.12); border: 1px solid #d1c2e1; border-bottom: 2px solid #d1c2e1; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #d1c2e1; text-align: center;">7,3</div>
             <!-- Row 4: Block(0,1) and Block(1,1) -->
-            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-top: 2px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">0,4</div>
-            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-top: 2px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">1,4</div>
-            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-top: 2px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">2,4</div>
-            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-top: 2px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">3,4</div>
-            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-top: 2px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">4,4</div>
-            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-top: 2px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">5,4</div>
-            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-top: 2px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">6,4</div>
-            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-top: 2px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">7,4</div>
+            <div style="background: rgba(175,203,216,0.12); border: 1px solid #afcbd8; border-top: 2px solid #afcbd8; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #afcbd8; text-align: center;">0,4</div>
+            <div style="background: rgba(175,203,216,0.12); border: 1px solid #afcbd8; border-top: 2px solid #afcbd8; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #afcbd8; text-align: center;">1,4</div>
+            <div style="background: rgba(175,203,216,0.12); border: 1px solid #afcbd8; border-top: 2px solid #afcbd8; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #afcbd8; text-align: center;">2,4</div>
+            <div style="background: rgba(175,203,216,0.12); border: 1px solid #afcbd8; border-top: 2px solid #afcbd8; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #afcbd8; text-align: center;">3,4</div>
+            <div style="background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-top: 2px solid #e0b172; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #e0b172; text-align: center;">4,4</div>
+            <div style="background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-top: 2px solid #e0b172; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #e0b172; text-align: center;">5,4</div>
+            <div style="background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-top: 2px solid #e0b172; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #e0b172; text-align: center;">6,4</div>
+            <div style="background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-top: 2px solid #e0b172; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #e0b172; text-align: center;">7,4</div>
             <!-- Row 5 -->
-            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">0,5</div>
-            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">1,5</div>
-            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">2,5</div>
-            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">3,5</div>
-            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">4,5</div>
-            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">5,5</div>
-            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">6,5</div>
-            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">7,5</div>
+            <div style="background: rgba(175,203,216,0.12); border: 1px solid #afcbd8; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #afcbd8; text-align: center;">0,5</div>
+            <div style="background: rgba(175,203,216,0.12); border: 1px solid #afcbd8; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #afcbd8; text-align: center;">1,5</div>
+            <div style="background: rgba(175,203,216,0.12); border: 1px solid #afcbd8; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #afcbd8; text-align: center;">2,5</div>
+            <div style="background: rgba(175,203,216,0.12); border: 1px solid #afcbd8; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #afcbd8; text-align: center;">3,5</div>
+            <div style="background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #e0b172; text-align: center;">4,5</div>
+            <div style="background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #e0b172; text-align: center;">5,5</div>
+            <div style="background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #e0b172; text-align: center;">6,5</div>
+            <div style="background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #e0b172; text-align: center;">7,5</div>
             <!-- Row 6 -->
-            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">0,6</div>
-            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">1,6</div>
-            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">2,6</div>
-            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">3,6</div>
-            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">4,6</div>
-            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">5,6</div>
-            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">6,6</div>
-            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">7,6</div>
+            <div style="background: rgba(175,203,216,0.12); border: 1px solid #afcbd8; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #afcbd8; text-align: center;">0,6</div>
+            <div style="background: rgba(175,203,216,0.12); border: 1px solid #afcbd8; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #afcbd8; text-align: center;">1,6</div>
+            <div style="background: rgba(175,203,216,0.12); border: 1px solid #afcbd8; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #afcbd8; text-align: center;">2,6</div>
+            <div style="background: rgba(175,203,216,0.12); border: 1px solid #afcbd8; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #afcbd8; text-align: center;">3,6</div>
+            <div style="background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #e0b172; text-align: center;">4,6</div>
+            <div style="background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #e0b172; text-align: center;">5,6</div>
+            <div style="background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #e0b172; text-align: center;">6,6</div>
+            <div style="background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #e0b172; text-align: center;">7,6</div>
             <!-- Row 7 -->
-            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">0,7</div>
-            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">1,7</div>
-            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">2,7</div>
-            <div style="background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #79c0ff; text-align: center;">3,7</div>
-            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">4,7</div>
-            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">5,7</div>
-            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">6,7</div>
-            <div style="background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #ffa657; text-align: center;">7,7</div>
+            <div style="background: rgba(175,203,216,0.12); border: 1px solid #afcbd8; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #afcbd8; text-align: center;">0,7</div>
+            <div style="background: rgba(175,203,216,0.12); border: 1px solid #afcbd8; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #afcbd8; text-align: center;">1,7</div>
+            <div style="background: rgba(175,203,216,0.12); border: 1px solid #afcbd8; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #afcbd8; text-align: center;">2,7</div>
+            <div style="background: rgba(175,203,216,0.12); border: 1px solid #afcbd8; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #afcbd8; text-align: center;">3,7</div>
+            <div style="background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #e0b172; text-align: center;">4,7</div>
+            <div style="background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #e0b172; text-align: center;">5,7</div>
+            <div style="background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #e0b172; text-align: center;">6,7</div>
+            <div style="background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-radius: 2px; padding: 0.25rem; font-family: var(--font-mono); font-size: 0.5rem; color: #e0b172; text-align: center;">7,7</div>
         </div>
         <div style="display: flex; gap: 1.5rem; justify-content: center; margin-top: 0.75rem; flex-wrap: wrap;">
-            <div style="display: flex; align-items: center; gap: 0.4rem;"><div style="width: 12px; height: 12px; background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px;"></div><span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-secondary);">Block (0,0)</span></div>
-            <div style="display: flex; align-items: center; gap: 0.4rem;"><div style="width: 12px; height: 12px; background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px;"></div><span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-secondary);">Block (1,0)</span></div>
-            <div style="display: flex; align-items: center; gap: 0.4rem;"><div style="width: 12px; height: 12px; background: rgba(121,192,255,0.12); border: 1px solid #79c0ff; border-radius: 2px;"></div><span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-secondary);">Block (0,1)</span></div>
-            <div style="display: flex; align-items: center; gap: 0.4rem;"><div style="width: 12px; height: 12px; background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px;"></div><span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-secondary);">Block (1,1)</span></div>
+            <div style="display: flex; align-items: center; gap: 0.4rem;"><div style="width: 12px; height: 12px; background: rgba(184,179,21,0.15); border: 1px solid var(--accent); border-radius: 2px;"></div><span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-secondary);">Block (0,0)</span></div>
+            <div style="display: flex; align-items: center; gap: 0.4rem;"><div style="width: 12px; height: 12px; background: rgba(209,194,225,0.12); border: 1px solid #d1c2e1; border-radius: 2px;"></div><span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-secondary);">Block (1,0)</span></div>
+            <div style="display: flex; align-items: center; gap: 0.4rem;"><div style="width: 12px; height: 12px; background: rgba(175,203,216,0.12); border: 1px solid #afcbd8; border-radius: 2px;"></div><span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-secondary);">Block (0,1)</span></div>
+            <div style="display: flex; align-items: center; gap: 0.4rem;"><div style="width: 12px; height: 12px; background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-radius: 2px;"></div><span style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-secondary);">Block (1,1)</span></div>
         </div>
     </div>
 
@@ -1419,19 +1419,19 @@ kernel<span class="fn">&lt;&lt;&lt;</span>grid, block<span class="fn">&gt;&gt;&g
             <div style="display: flex; align-items: center; gap: 6px;">
                 <span style="font-family: var(--font-mono); font-size: 0.6rem; color: var(--accent); min-width: 55px; text-align: right;">Warp 0:</span>
                 <div style="display: flex; gap: 1px; flex: 1;">
-                    <div style="flex: 1; background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--accent); text-align: center;">T0</div>
-                    <div style="flex: 1; background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--accent); text-align: center;">T1</div>
-                    <div style="flex: 1; background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--accent); text-align: center;">...</div>
-                    <div style="flex: 1; background: rgba(118,185,0,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--accent); text-align: center;">T31</div>
+                    <div style="flex: 1; background: rgba(184,179,21,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--accent); text-align: center;">T0</div>
+                    <div style="flex: 1; background: rgba(184,179,21,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--accent); text-align: center;">T1</div>
+                    <div style="flex: 1; background: rgba(184,179,21,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--accent); text-align: center;">...</div>
+                    <div style="flex: 1; background: rgba(184,179,21,0.15); border: 1px solid var(--accent); border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: var(--accent); text-align: center;">T31</div>
                 </div>
             </div>
             <div style="display: flex; align-items: center; gap: 6px;">
-                <span style="font-family: var(--font-mono); font-size: 0.6rem; color: #d2a8ff; min-width: 55px; text-align: right;">Warp 1:</span>
+                <span style="font-family: var(--font-mono); font-size: 0.6rem; color: #d1c2e1; min-width: 55px; text-align: right;">Warp 1:</span>
                 <div style="display: flex; gap: 1px; flex: 1;">
-                    <div style="flex: 1; background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #d2a8ff; text-align: center;">T32</div>
-                    <div style="flex: 1; background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #d2a8ff; text-align: center;">T33</div>
-                    <div style="flex: 1; background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #d2a8ff; text-align: center;">...</div>
-                    <div style="flex: 1; background: rgba(210,168,255,0.12); border: 1px solid #d2a8ff; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #d2a8ff; text-align: center;">T63</div>
+                    <div style="flex: 1; background: rgba(209,194,225,0.12); border: 1px solid #d1c2e1; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #d1c2e1; text-align: center;">T32</div>
+                    <div style="flex: 1; background: rgba(209,194,225,0.12); border: 1px solid #d1c2e1; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #d1c2e1; text-align: center;">T33</div>
+                    <div style="flex: 1; background: rgba(209,194,225,0.12); border: 1px solid #d1c2e1; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #d1c2e1; text-align: center;">...</div>
+                    <div style="flex: 1; background: rgba(209,194,225,0.12); border: 1px solid #d1c2e1; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #d1c2e1; text-align: center;">T63</div>
                 </div>
             </div>
             <div style="display: flex; align-items: center; gap: 6px;">
@@ -1439,12 +1439,12 @@ kernel<span class="fn">&lt;&lt;&lt;</span>grid, block<span class="fn">&gt;&gt;&g
                 <div style="flex: 1; text-align: center; font-family: var(--font-mono); font-size: 0.5rem; color: var(--text-secondary); padding: 0.15rem;">...</div>
             </div>
             <div style="display: flex; align-items: center; gap: 6px;">
-                <span style="font-family: var(--font-mono); font-size: 0.6rem; color: #ffa657; min-width: 55px; text-align: right;">Warp 7:</span>
+                <span style="font-family: var(--font-mono); font-size: 0.6rem; color: #e0b172; min-width: 55px; text-align: right;">Warp 7:</span>
                 <div style="display: flex; gap: 1px; flex: 1;">
-                    <div style="flex: 1; background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #ffa657; text-align: center;">T224</div>
-                    <div style="flex: 1; background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #ffa657; text-align: center;">T225</div>
-                    <div style="flex: 1; background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #ffa657; text-align: center;">...</div>
-                    <div style="flex: 1; background: rgba(255,166,87,0.12); border: 1px solid #ffa657; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #ffa657; text-align: center;">T255</div>
+                    <div style="flex: 1; background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #e0b172; text-align: center;">T224</div>
+                    <div style="flex: 1; background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #e0b172; text-align: center;">T225</div>
+                    <div style="flex: 1; background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #e0b172; text-align: center;">...</div>
+                    <div style="flex: 1; background: rgba(224,177,114,0.12); border: 1px solid #e0b172; border-radius: 2px; padding: 0.15rem; font-family: var(--font-mono); font-size: 0.45rem; color: #e0b172; text-align: center;">T255</div>
                 </div>
             </div>
         </div>
@@ -1546,7 +1546,7 @@ kernel<span class="fn">&lt;&lt;&lt;</span>grid, block<span class="fn">&gt;&gt;&g
                 </div>
             </div>
             <div>
-                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #ff7b72; margin-bottom: 3px;">Pass 2 — else branch (odd threads active):</div>
+                <div style="font-family: var(--font-mono); font-size: 0.6rem; color: #e57d63; margin-bottom: 3px;">Pass 2 — else branch (odd threads active):</div>
                 <div style="display: grid; grid-template-columns: repeat(16, 1fr); gap: 2px;">
                     <div class="warp-thread diverged">0</div><div class="warp-thread active">1</div><div class="warp-thread diverged">2</div><div class="warp-thread active">3</div>
                     <div class="warp-thread diverged">4</div><div class="warp-thread active">5</div><div class="warp-thread diverged">6</div><div class="warp-thread active">7</div>
@@ -1560,7 +1560,7 @@ kernel<span class="fn">&lt;&lt;&lt;</span>grid, block<span class="fn">&gt;&gt;&g
             </div>
         </div>
         <div style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-secondary); text-align: center; margin-top: 0.5rem;">
-            <span style="color: var(--accent);">Green</span> = active &nbsp; <span style="color: #ff7b72;">Red</span> = masked (idle)
+            <span style="color: var(--accent);">Green</span> = active &nbsp; <span style="color: #e57d63;">Red</span> = masked (idle)
         </div>
     </div>
 </section>
@@ -1603,7 +1603,7 @@ kernel<span class="fn">&lt;&lt;&lt;</span>grid, block<span class="fn">&gt;&gt;&g
                 <td>2</td>
                 <td>16</td>
                 <td>32</td>
-                <td style="color: #ffa657;">67%</td>
+                <td style="color: #e0b172;">67%</td>
             </tr>
             <tr>
                 <td>128</td>
@@ -1631,7 +1631,7 @@ kernel<span class="fn">&lt;&lt;&lt;</span>grid, block<span class="fn">&gt;&gt;&g
                 <td>32</td>
                 <td>1</td>
                 <td>32</td>
-                <td style="color: #ffa657;">67%</td>
+                <td style="color: #e0b172;">67%</td>
             </tr>
         </table>
     </div>
