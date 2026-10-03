@@ -1580,7 +1580,7 @@ kernel<span class="fn">&lt;&lt;&lt;</span>grid, block<span class="fn">&gt;&gt;&g
         </div>
         <div class="diagram-panel accent-border">
             <h4>Registers</h4>
-            <p>Each thread uses registers. If your kernel uses 64 registers/thread, a 256-thread block needs 16,384 registers — that may exceed the SM's register file.</p>
+            <p>Each thread uses registers. If your kernel uses 64 registers/thread, a 256-thread block needs 16,384 registers — a quarter of a modern SM's 65,536-register file, so at most four such blocks fit.</p>
         </div>
         <div class="diagram-panel accent-border">
             <h4>Shared Memory</h4>
